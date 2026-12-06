@@ -1,0 +1,55 @@
+{
+  "additionalProperties": false,
+  "description": "One plot row. Fields must never be dropped when it becomes evidence.",
+  "properties": {
+    "area_m2": {
+      "exclusiveMinimum": 0,
+      "maximum": 1000000.0,
+      "title": "Area M2",
+      "type": "number"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^\\d{4}\\.\\d{2}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "district": {
+      "maxLength": 32,
+      "minLength": 2,
+      "title": "District",
+      "type": "string"
+    },
+    "green_ratio": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Green Ratio",
+      "type": "number"
+    },
+    "land_use": {
+      "pattern": "^[A-Z][0-9]?$",
+      "title": "Land Use",
+      "type": "string"
+    },
+    "plot_id": {
+      "pattern": "^PLOT-[0-9]{4}$",
+      "title": "Plot Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plot_id",
+    "district",
+    "area_m2",
+    "green_ratio",
+    "land_use",
+    "as_of",
+    "dataset_version"
+  ],
+  "title": "SpatialFact",
+  "type": "object"
+}

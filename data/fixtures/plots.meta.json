@@ -1,0 +1,32 @@
+{
+  "dataset": "mosaa_spatial_metrics_sample",
+  "dataset_version": "2026.01",
+  "as_of": "2026-06-30",
+  "row_count": 40,
+  "sample": true,
+  "notice": "示例数据，非真实统计。仅用于本地闭环测试与演示，不得作为规划决策依据。",
+  "source": "人工构造（架构师按 specs/shared/spatial-data-contract.md 生成）",
+  "columns": {
+    "plot_id": "地块唯一标识，正则 ^PLOT-[0-9]{4}$",
+    "district": "行政区/片区中文名，用于条件过滤",
+    "area_m2": "用地面积，单位平方米，保留至多 2 位小数",
+    "green_ratio": "绿地率，小数比例（0.35 表示 35%），范围 [0,1]，保留至多 4 位小数",
+    "land_use": "用地分类代码（国标口径的简化示例），如 R2/R1/G1/M0/B1/C2",
+    "as_of": "数据截面日期，ISO-8601；本数据集为单期快照",
+    "dataset_version": "数据集版本，YYYY.NN"
+  },
+  "area_convention": {
+    "area_m2": "地块用地面积，非绿地面积",
+    "green_ratio": "绿地面积 ÷ 用地面积；绿地面积不单独建列（决策 spatial-Q2，2026-12-07）",
+    "rounding": "入库前四舍五入到上述精度；进入回答证据链后不再二次取整"
+  },
+  "district_convention": "本期使用中文行政区名，不引入行政区划代码（决策 spatial-Q3）；后续如需机器可读编码，新增可选列 district_code",
+  "coverage": {
+    "districts": ["杨浦区", "徐汇区", "浦东新区", "静安区"],
+    "land_use_codes": ["R2", "R1", "G1", "M0", "B1", "C2"],
+    "green_ratio_range": [0.08, 0.64],
+    "rows_below_0_30": 18,
+    "boundary_rows_at_0_30": ["PLOT-0016", "PLOT-0035"]
+  },
+  "rebuild": "python scripts/build_spatial_db.py --rebuild  # 从本 CSV 生成 data/spatial/spatial_metrics.db（只读）"
+}

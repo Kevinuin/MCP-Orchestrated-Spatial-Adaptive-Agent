@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "Green ratio interval as a proportion: 0.30 means 30%.",
+  "properties": {
+    "gte": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gte"
+    },
+    "lte": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lte"
+    }
+  },
+  "title": "GreenRatioRange",
+  "type": "object"
+}

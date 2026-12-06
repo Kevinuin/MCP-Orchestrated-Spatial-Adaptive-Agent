@@ -1,0 +1,165 @@
+{
+  "$defs": {
+    "ToolError": {
+      "additionalProperties": false,
+      "description": "Failure branch of :class:`ToolOutcome`.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ToolErrorCode"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Details"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ToolError",
+      "type": "object"
+    },
+    "ToolErrorCode": {
+      "description": "Error codes a tool may return in ``ToolOutcome.error.code``.",
+      "enum": [
+        "INVALID_TOOL_ARGUMENTS",
+        "TOOL_NOT_ALLOWED",
+        "MCP_TIMEOUT",
+        "MCP_UNAVAILABLE",
+        "MCP_SCHEMA_MISMATCH",
+        "POLICY_INDEX_UNAVAILABLE",
+        "SPATIAL_DATA_UNAVAILABLE",
+        "INTERNAL_TOOL_ERROR"
+      ],
+      "title": "ToolErrorCode",
+      "type": "string"
+    },
+    "ToolOutcomeMeta": {
+      "additionalProperties": false,
+      "description": "Provenance of one outcome; ``source`` must match the owning server.",
+      "properties": {
+        "dataset_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dataset Version"
+        },
+        "index_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index Version"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "retry_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retry Count",
+          "type": "integer"
+        },
+        "schema_version": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "urban_policy",
+            "spatial_metrics"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "latency_ms",
+        "source",
+        "schema_version"
+      ],
+      "title": "ToolOutcomeMeta",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The only success/failure shape a tool may return.\n\n``ok`` and ``error`` are mutually exclusive: partial success is not\nrepresentable on purpose.",
+  "properties": {
+    "data": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "meta": {
+      "$ref": "#/$defs/ToolOutcomeMeta"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "ok",
+    "meta"
+  ],
+  "title": "ToolOutcome",
+  "type": "object"
+}

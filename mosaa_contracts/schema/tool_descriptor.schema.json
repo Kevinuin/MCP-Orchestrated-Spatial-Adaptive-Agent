@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "Risk": {
+      "description": "Risk level; ``read`` tools are the only ones M1 may expose.",
+      "enum": [
+        "read",
+        "write",
+        "destructive",
+        "external"
+      ],
+      "title": "Risk",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One entry of ``tools/list``.",
+  "properties": {
+    "description": {
+      "maxLength": 2000,
+      "minLength": 20,
+      "title": "Description",
+      "type": "string"
+    },
+    "idempotent": {
+      "title": "Idempotent",
+      "type": "boolean"
+    },
+    "input_schema": {
+      "additionalProperties": true,
+      "title": "Input Schema",
+      "type": "object"
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9_]{2,63}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "output_schema": {
+      "additionalProperties": true,
+      "title": "Output Schema",
+      "type": "object"
+    },
+    "risk": {
+      "$ref": "#/$defs/Risk"
+    },
+    "schema_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Tags",
+      "type": "array"
+    },
+    "timeout_s": {
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Timeout S",
+      "type": "number"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "input_schema",
+    "output_schema",
+    "risk",
+    "idempotent",
+    "timeout_s",
+    "schema_version"
+  ],
+  "title": "ToolDescriptor",
+  "type": "object"
+}

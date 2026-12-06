@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "Area interval in square metres.",
+  "properties": {
+    "gte": {
+      "anyOf": [
+        {
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gte"
+    },
+    "lte": {
+      "anyOf": [
+        {
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lte"
+    }
+  },
+  "title": "AreaRange",
+  "type": "object"
+}

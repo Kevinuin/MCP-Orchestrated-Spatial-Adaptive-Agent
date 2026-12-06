@@ -1,0 +1,106 @@
+{
+  "additionalProperties": false,
+  "description": "One citable policy snippet. ``excerpt`` is verbatim source text.",
+  "properties": {
+    "chunk_id": {
+      "maxLength": 128,
+      "minLength": 3,
+      "title": "Chunk Id",
+      "type": "string"
+    },
+    "doc_title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Doc Title",
+      "type": "string"
+    },
+    "effective_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective Date"
+    },
+    "excerpt": {
+      "maxLength": 800,
+      "minLength": 1,
+      "title": "Excerpt",
+      "type": "string"
+    },
+    "jurisdiction": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Jurisdiction"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page"
+    },
+    "policy_id": {
+      "maxLength": 64,
+      "minLength": 3,
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "score": {
+      "minimum": 0,
+      "title": "Score",
+      "type": "number"
+    },
+    "score_kind": {
+      "enum": [
+        "rrf",
+        "rerank",
+        "bm25"
+      ],
+      "title": "Score Kind",
+      "type": "string"
+    },
+    "section": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Section"
+    }
+  },
+  "required": [
+    "policy_id",
+    "chunk_id",
+    "doc_title",
+    "excerpt",
+    "score",
+    "score_kind"
+  ],
+  "title": "PolicyEvidence",
+  "type": "object"
+}

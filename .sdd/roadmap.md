@@ -19,7 +19,7 @@
 | 里程碑 | 目标 | 主要交付 | 退出条件 | 门禁 | 状态 |
 |:--|:--|:--|:--|:--|:--|
 | **M0** | 建立项目宪法与基线 | `.sdd/` 5 份文件；git 基线核实 | 5 份文件通过 G1；仓库干净可回滚 | **G1** | 已完成（G1 通过 2026-12-07） |
-| **M1** | MCP 基建与样例数据 | `mosaa_contracts/`、MCP 客户端、MCP 服务骨架、政策/地块样例数据、数据库构建脚本 | 契约测试通过；`app` 能通过 stdio 调用一个 hello 工具；样例库可由脚本重建 | G2（共享契约） | 进行中（共享契约已起草，待 G2） |
+| **M1** | MCP 基建与样例数据 | `mosaa_contracts/`、MCP 客户端、MCP 服务骨架、政策/地块样例数据、数据库构建脚本 | 契约测试通过；`app` 能通过 stdio 调用一个 hello 工具；样例库可由脚本重建 | G2（共享契约） | 进行中：G2 通过；契约代码 + 样例数据 + 构建脚本已落（32 项契约测试通过）；MCP 客户端与服务骨架待建 |
 | **M2** | 两个领域工具 | `search_urban_policy`、`query_spatial_metrics`；TM-1 清除（检索内核抽到 `mosaa_core/`） | 两个工具可被 MCP 客户端调用并返回契约化结果；只读连接验证写入被拒 | F1/F2 逐任务批准 | [待建] |
 | **M3** | 编排闭环 | Router 语义替换、Plan-Execute-Reflect 循环、反思拒答 | S2/S3/S4 在离线模式可跑通；反思在 `max_reflection_rounds` 内终止 | F4 批准 | [待建] |
 | **M4** | 对外契约与验收 | API/SSE 字段扩展、前端展示、评测集替换、S1–S6 e2e | 六条行为判据全部有用例；CI 绿 | F5 批准 | [待建] |
@@ -122,7 +122,7 @@ M0(.sdd) ──► M1(contracts + MCP 骨架 + 样例数据)
 
 | ID | 风险 | 影响 | 触发/信号 | 缓解 | 状态 |
 |:--|:--|:--|:--|:--|:--|
-| **R1** | 验证通道受限：沙箱 ACL 问题已解除（Owner 授权 `danger-full-access`），但 WSL 内**未安装项目依赖**（无 `.venv`、无 pytest），`pytest/ruff/mypy` 仍跑不了 | 所有"已验证"无法达标 | `python3 -m pytest` → `No module named pytest` | 二选一：①在 WSL 建 venv 并 `pip install -e ".[dev]"`；②Owner 在自有终端执行，把输出贴回作为证据 | **降级中**（通道可用，依赖缺失） |
+| **R1** | 验证环境不全：沙箱 ACL 问题已解除（Owner 授权 `danger-full-access`），但 WSL 内 venv 只有 pip；`pip install -e ".[dev]"` 在 **asyncpg** 处失败（Python 3.14 缺 `Python.h`）。当前仅装 pydantic/pytest/ruff/mypy | 全量 `pytest`（154 项）仍无法执行；仅契约与构建脚本的 32 项可跑 | `pip install -e .` → `fatal error: Python.h: No such file or directory` | 二选一：①装 `python3.14-dev` 后重装；②建 Python 3.11/3.12 venv（与 `requires-python` 和 CI 一致，推荐）；③Owner 手动跑全量并回传输出 | **部分解决**（契约层可验证，应用层未验证） |
 | R2 | MCP 进程生命周期复杂（僵尸进程、启动超时、stdout 污染协议） | 问答偶发挂起 | 客户端握手超时率高 | 启动健康检查 + 进程回收 + 协议日志隔离（stdout 只走协议） | [待建] |
 | R3 | 反思循环不收敛 | 请求超时、费用失控 | 单请求反思次数 > 上限 | `max_reflection_rounds=2` + 总步数上限 + 假工具必终止测试 | [待建] |
 | R4 | 两份索引漂移（服务端索引与 app 侧不一致） | 回答引用了不存在的 chunk | 引用校验失败率 > 0 | 索引版本号写入每条证据并在回答回显；契约测试校验 | [待建] |
@@ -138,3 +138,4 @@ M0(.sdd) ──► M1(contracts + MCP 骨架 + 样例数据)
 |:--|:--|:--|
 | 2026-12-07 | v0.1 | M0 建立：5 份宪法文件；记录 D1–D5 决策；更正"无 .git"的错误判断；登记 R1–R9 |
 | 2026-12-07 | v1.1 | G1 通过（5 份文件 v1.0）；回写 Owner 三项业务批复；R1 由"沙箱阻断"更新为"依赖未安装"；M1 启动，起草 `specs/shared/` 两份契约待 G2 |
+| 2026-12-07 | v1.2 | G2 通过（契约 v1.0.0，8 项开放问题已裁定）；M1 第二阶段完成：`mosaa_contracts/`（Pydantic + JSON Schema 导出一致性校验）、样例数据（40 行地块 + 3 份政策占位）、`scripts/build_spatial_db.py`（只读校验）；32 项契约测试通过；R1 更新为 asyncpg/Python 3.14 阻塞 |

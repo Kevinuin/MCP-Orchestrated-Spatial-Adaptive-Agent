@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "InvocationMeta": {
+      "additionalProperties": false,
+      "description": "Cross-process metadata that must survive the trip to the server.",
+      "properties": {
+        "caller": {
+          "default": "app",
+          "enum": [
+            "app",
+            "cli",
+            "test"
+          ],
+          "title": "Caller",
+          "type": "string"
+        },
+        "requested_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested At"
+        },
+        "schema_version": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "trace_id": {
+          "maxLength": 64,
+          "minLength": 8,
+          "title": "Trace Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_id",
+        "schema_version"
+      ],
+      "title": "InvocationMeta",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One ``tools/call`` request as seen by the server.",
+  "properties": {
+    "arguments": {
+      "additionalProperties": true,
+      "title": "Arguments",
+      "type": "object"
+    },
+    "meta": {
+      "$ref": "#/$defs/InvocationMeta"
+    },
+    "tool": {
+      "pattern": "^[a-z][a-z0-9_]{2,63}$",
+      "title": "Tool",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tool",
+    "arguments",
+    "meta"
+  ],
+  "title": "ToolInvocation",
+  "type": "object"
+}

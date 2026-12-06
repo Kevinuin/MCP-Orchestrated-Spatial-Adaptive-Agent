@@ -1,6 +1,6 @@
 # 共享契约：空间指标数据（Spatial Data Contract）
 
-> 契约版本：**0.1.0** · 状态：**待 G2 审批** · 最后更新：2026-12-07
+> 契约版本：**1.0.0** · 状态：**G2 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](../../.sdd/mission.md)、[tech-stack.md](../../.sdd/tech-stack.md) · 同级契约：[tool-contract.md](tool-contract.md)
 > 下游消费方：`mosaa_contracts/`（代码）、F2 `query_spatial_metrics`（MCP 服务）、F5 前端展示、F2 的契约测试
 > 状态标记见 [global-standards.md §0](../../.sdd/global-standards.md)。
@@ -277,11 +277,13 @@ class SpatialQueryResult(BaseModel):
 | T11 | 非法 `plot_id`（`PLOT-7`） | 拒绝并指出第一个非法值 |
 | T12 | 契约快照 | `mosaa_contracts` 导出的 JSON Schema 与本文代码块一致 |
 
-## 11. 开放问题（G2 时请一并裁定）
+## 11. 已裁定问题（G2，2026-12-07）
 
-| # | 问题 | 影响 | 架构师建议 |
+Owner 已全部裁定，且均已落入 `mosaa_contracts/spatial.py`：
+
+| # | 问题 | 裁定 | 落地位置 |
 |:--|:--|:--|:--|
-| Q1 | 是否需要"多期数据"（同一 `plot_id` 多行 `as_of`）？ | 影响主键设计（`plot_id + as_of` 复合主键）与 S3 场景 | **本期不做**，保持单期；多期列入 M5 之后的独立里程碑 |
-| Q2 | 是否需要"面积口径"字段（用地面积 vs 绿地面积）？ | 影响 `green_ratio` 的可解释性 | 本期只存绿地率结果；口径说明放 `dataset_version` 的元数据文件（`data/fixtures/plots.meta.json`） |
-| Q3 | `district` 是否需要与行政区划代码对齐（如 310110）？ | 影响跨数据集 join | 本期用中文名；若要机器可读编码，另增 `district_code` 可选字段（minor 变更） |
-| Q4 | 聚合是否允许 `group_by` 为 `None` 时返回全局统计？ | 影响"全市平均绿地率"类问题 | 允许，但需 `aggregates` 非空且 `group_by` 为空时 `group_key` 固定为 `__all__`；**若你不想增加分支，可本期禁止** |
+| Q1 | 是否需要多期数据（同一 `plot_id` 多行 `as_of`）？ | **本期不做**：主键保持单列 `plot_id`；多期列入 M5 之后的独立里程碑 | §4 主键与 `SpatialFact`；`validate_dataset` 强制单一 `as_of` |
+| Q2 | 是否需要"面积口径"字段？ | **本期只存绿地率结果**；面积口径写入元数据文件，不建列 | `data/fixtures/plots.meta.json` 的 `area_convention` |
+| Q3 | `district` 是否对齐行政区划代码？ | **本期用中文名**；后续以可选字段 `district_code` 引入（minor 变更） | `SpatialFilters.district_in` |
+| Q4 | 是否允许 `group_by=None` 时返回全局统计？ | **允许**：`aggregates` 非空且 `group_by` 为空时，`group_key` 固定为 `__all__` | `GLOBAL_GROUP_KEY` 常量 + `SpatialQuery` 校验 |

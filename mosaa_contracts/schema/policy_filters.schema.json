@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "description": "Optional narrowing for policy search; all conditions are AND-ed.",
+  "properties": {
+    "doc_type": {
+      "items": {
+        "enum": [
+          "plan",
+          "regulation",
+          "guideline",
+          "other"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Doc Type",
+      "type": "array"
+    },
+    "effective_after": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective After"
+    },
+    "effective_before": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective Before"
+    },
+    "jurisdiction": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "minLength": 2,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Jurisdiction"
+    }
+  },
+  "title": "PolicyFilters",
+  "type": "object"
+}

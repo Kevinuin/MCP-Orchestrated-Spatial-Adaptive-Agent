@@ -1,6 +1,6 @@
 # 共享契约：MCP 工具（Tool Contract）
 
-> 契约版本：**0.1.0** · 状态：**待 G2 审批** · 最后更新：2026-12-07
+> 契约版本：**1.0.0** · 状态：**G2 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](../../.sdd/mission.md)、[tech-stack.md](../../.sdd/tech-stack.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 同级契约：[spatial-data-contract.md](spatial-data-contract.md)（`query_spatial_metrics` 的参数与结果形状由其定义）
 > 下游消费方：`mosaa_contracts/`（代码）、F3 MCP 客户端、F1/F2 服务端、F4 编排节点、F5 前端、契约测试
@@ -301,11 +301,11 @@
 | T11 | trace_id 透传 | 服务端审计日志中的 trace_id 与调用方一致 |
 | T12 | 日志不含参数原文 | 审计记录只有 `args_hash` |
 
-## 13. 开放问题（G2 时请裁定）
+## 13. 已裁定问题（G2，2026-12-07）
 
-| # | 问题 | 影响 | 架构师建议 |
+| # | 问题 | 裁定 | 落地位置 |
 |:--|:--|:--|:--|
-| Q1 | `score_kind` 是否要在 M1 就实现（现有 pipeline 输出 RRF 分与 Cross-Encoder 分）？ | 影响证据排序的可比性与阈值 `min_score` 的语义 | **M1 只允许 `rerank` 一种口径**（精排后分数），其余枚举保留但置为不可用；避免"阈值跨口径"的伪错误 |
-| Q2 | 是否需要 `notifications/progress`（长检索的中间进度）？ | 影响 SSE 体验与客户端复杂度 | 本期不做；超时靠 `timeout_s` |
-| Q3 | 是否允许客户端并发调用两个工具（S3 复合问题）？ | 影响编排节点的实现（并行 vs 串行）与审计顺序 | 允许并发，但**回答必须等两者都返回**；F4 spec 决定是否真并行 |
-| Q4 | `policy_id` 用文件名主干是否足够稳定？ | 重命名文件会导致引用失效 | 采用文件名主干 + 在索引中记录 `source_sha256`；重命名视为数据变更（`index_version` 递增） |
+| Q1 | `score_kind` 是否 M1 就支持多口径？ | **M1 仅 `rerank`**；`rrf`/`bm25` 保留在 schema 中但不许下发 | `mosaa_contracts/tool.py` 的 `ENABLED_SCORE_KINDS` + 契约测试断言 |
+| Q2 | 是否需要 `notifications/progress`？ | **本期不做**；长检索由 `timeout_s` 兜底 | `ToolDescriptor.timeout_s` |
+| Q3 | 是否允许两个工具并发调用？ | **允许并发，回答必须等两者都返回**；是否真并行由 F4 spec 决定 | F4（M3），本文只约束"等齐再答" |
+| Q4 | `policy_id` 用文件名主干是否足够稳定？ | **采用文件名主干 + 索引记录 `source_sha256`**；重命名视为数据变更（`index_version` 递增） | `PolicyEvidence.policy_id` + F1 索引元数据 |

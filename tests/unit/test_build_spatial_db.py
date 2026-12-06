@@ -1,0 +1,104 @@
+"""Tests for scripts/build_spatial_db.py (fixture CSV -> read-only SQLite)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sqlite3
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = REPO_ROOT / "scripts" / "build_spatial_db.py"
+FIXTURE_CSV = REPO_ROOT / "data" / "fixtures" / "plots.csv"
+
+
+def _load_script():
+    spec = importlib.util.spec_from_file_location("build_spatial_db", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_build_creates_read_only_database(tmp_path: Path, capsys) -> None:
+    module = _load_script()
+    out = tmp_path / "spatial" / "spatial_metrics.db"
+
+    assert module.main(["--out", str(out)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["ok"] is True
+    assert summary["rows"] == 40
+    assert summary["readonly_verified"] is True
+    assert out.is_file()
+
+    connection = sqlite3.connect(f"file:{out}?mode=ro", uri=True)
+    try:
+        assert connection.execute("SELECT COUNT(*) FROM plots").fetchone()[0] == 40
+        assert connection.execute("SELECT COUNT(DISTINCT district) FROM plots").fetchone()[0] == 4
+        boundary = connection.execute(
+            "SELECT COUNT(*) FROM plots WHERE green_ratio <= 0.30"
+        ).fetchone()[0]
+        assert boundary == 20  # 18 below 0.30 plus the two 0.30 boundary rows
+        meta = dict(connection.execute("SELECT key, value FROM _meta").fetchall())
+        assert meta["dataset_version"] == "2026.01"
+        assert meta["row_count"] == "40"
+        assert len(meta["source_sha256"]) == 64
+    finally:
+        connection.close()
+
+
+def test_database_rejects_writes(tmp_path: Path, capsys) -> None:
+    module = _load_script()
+    out = tmp_path / "spatial_metrics.db"
+    assert module.main(["--out", str(out)]) == 0
+    capsys.readouterr()
+
+    connection = sqlite3.connect(f"file:{out}?mode=ro", uri=True)
+    try:
+        try:
+            connection.execute(
+                "INSERT INTO plots (plot_id, district, area_m2, green_ratio, land_use, as_of, dataset_version)"
+                " VALUES ('PLOT-9999', '测试区', 1.0, 0.5, 'R2', '2026-06-30', '2026.01')"
+            )
+        except sqlite3.OperationalError as exc:
+            assert "readonly" in str(exc).lower() or "read-only" in str(exc).lower()
+        else:  # pragma: no cover - only fails if the DB is writable
+            raise AssertionError("database accepted a write; read-only guarantee is broken")
+    finally:
+        connection.close()
+
+
+def test_check_mode_writes_nothing(tmp_path: Path, capsys) -> None:
+    module = _load_script()
+    out = tmp_path / "should_not_exist.db"
+    assert module.main(["--check", "--out", str(out)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["mode"] == "check"
+    assert summary["rows"] == 40
+    assert summary["rows_below_0_30"] == 18
+    assert summary["warnings"] == []
+    assert not out.exists()
+
+
+def test_invalid_row_is_rejected(tmp_path: Path, capsys) -> None:
+    module = _load_script()
+    bad_csv = tmp_path / "bad.csv"
+    text = FIXTURE_CSV.read_text(encoding="utf-8")
+    bad_csv.write_text(text.replace(",0.35,R2,", ",1.35,R2,"), encoding="utf-8")
+
+    out = tmp_path / "bad.db"
+    assert module.main(["--csv", str(bad_csv), "--out", str(out)]) == 2
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["ok"] is False
+    assert "green_ratio" in summary["error"] or "1.35" in summary["error"]
+    assert not out.exists()
+
+
+def test_future_snapshot_is_rejected(tmp_path: Path, capsys) -> None:
+    module = _load_script()
+    out = tmp_path / "future.db"
+    assert module.main(["--out", str(out), "--today", "2026-01-01"]) == 2
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["ok"] is False
+    assert "future" in summary["error"]
+    assert not out.exists()

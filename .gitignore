@@ -30,6 +30,7 @@ htmlcov/
 
 # Local data
 data/local/
+data/spatial/
 data/*.db
 data/*.sqlite
 *.sqlite3

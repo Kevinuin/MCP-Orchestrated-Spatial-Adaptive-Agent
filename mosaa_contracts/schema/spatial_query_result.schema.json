@@ -1,0 +1,393 @@
+{
+  "$defs": {
+    "AreaRange": {
+      "additionalProperties": false,
+      "description": "Area interval in square metres.",
+      "properties": {
+        "gte": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gte"
+        },
+        "lte": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lte"
+        }
+      },
+      "title": "AreaRange",
+      "type": "object"
+    },
+    "GreenRatioRange": {
+      "additionalProperties": false,
+      "description": "Green ratio interval as a proportion: 0.30 means 30%.",
+      "properties": {
+        "gte": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gte"
+        },
+        "lte": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lte"
+        }
+      },
+      "title": "GreenRatioRange",
+      "type": "object"
+    },
+    "SpatialAggregate": {
+      "additionalProperties": false,
+      "description": "Aggregate over one group; ``group_key`` is ``__all__`` for global stats.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "group_key": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Group Key",
+          "type": "string"
+        },
+        "max_green_ratio": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Green Ratio"
+        },
+        "mean_green_ratio": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Green Ratio"
+        },
+        "min_green_ratio": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Green Ratio"
+        },
+        "total_area_m2": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Area M2"
+        }
+      },
+      "required": [
+        "group_key",
+        "count"
+      ],
+      "title": "SpatialAggregate",
+      "type": "object"
+    },
+    "SpatialFact": {
+      "additionalProperties": false,
+      "description": "One plot row. Fields must never be dropped when it becomes evidence.",
+      "properties": {
+        "area_m2": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Area M2",
+          "type": "number"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "dataset_version": {
+          "pattern": "^\\d{4}\\.\\d{2}$",
+          "title": "Dataset Version",
+          "type": "string"
+        },
+        "district": {
+          "maxLength": 32,
+          "minLength": 2,
+          "title": "District",
+          "type": "string"
+        },
+        "green_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Green Ratio",
+          "type": "number"
+        },
+        "land_use": {
+          "pattern": "^[A-Z][0-9]?$",
+          "title": "Land Use",
+          "type": "string"
+        },
+        "plot_id": {
+          "pattern": "^PLOT-[0-9]{4}$",
+          "title": "Plot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plot_id",
+        "district",
+        "area_m2",
+        "green_ratio",
+        "land_use",
+        "as_of",
+        "dataset_version"
+      ],
+      "title": "SpatialFact",
+      "type": "object"
+    },
+    "SpatialFilters": {
+      "additionalProperties": false,
+      "description": "Conjunctive filters; every present condition must hold (logical AND).",
+      "properties": {
+        "area_m2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AreaRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "district_in": {
+          "description": "Administrative district names, e.g. 鏉ㄦ郸鍖? Empty means no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "District In",
+          "type": "array"
+        },
+        "green_ratio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GreenRatioRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "land_use_in": {
+          "description": "Land-use codes such as R2 / G1 / M0. Empty means no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Land Use In",
+          "type": "array"
+        }
+      },
+      "title": "SpatialFilters",
+      "type": "object"
+    },
+    "SpatialQuery": {
+      "additionalProperties": false,
+      "description": "Arguments of the ``query_spatial_metrics`` MCP tool.",
+      "properties": {
+        "aggregates": {
+          "items": {
+            "enum": [
+              "count",
+              "mean_green_ratio",
+              "total_area_m2",
+              "min_green_ratio",
+              "max_green_ratio"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Aggregates",
+          "type": "array"
+        },
+        "descending": {
+          "default": false,
+          "title": "Descending",
+          "type": "boolean"
+        },
+        "filters": {
+          "$ref": "#/$defs/SpatialFilters"
+        },
+        "group_by": {
+          "anyOf": [
+            {
+              "enum": [
+                "district",
+                "land_use"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Group aggregates by district or land_use. Requires aggregates.",
+          "title": "Group By"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "order_by": {
+          "default": "plot_id",
+          "enum": [
+            "plot_id",
+            "area_m2",
+            "green_ratio"
+          ],
+          "title": "Order By",
+          "type": "string"
+        },
+        "plot_ids": {
+          "description": "Exact plot identifiers (PLOT-0001). Combined with filters using AND.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Plot Ids",
+          "type": "array"
+        }
+      },
+      "title": "SpatialQuery",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Result of ``query_spatial_metrics``; empty rows is success, not failure.",
+  "properties": {
+    "aggregates": {
+      "items": {
+        "$ref": "#/$defs/SpatialAggregate"
+      },
+      "title": "Aggregates",
+      "type": "array"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^\\d{4}\\.\\d{2}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "elapsed_ms": {
+      "minimum": 0.0,
+      "title": "Elapsed Ms",
+      "type": "number"
+    },
+    "matched_count": {
+      "minimum": 0,
+      "title": "Matched Count",
+      "type": "integer"
+    },
+    "query_echo": {
+      "$ref": "#/$defs/SpatialQuery"
+    },
+    "returned_count": {
+      "minimum": 0,
+      "title": "Returned Count",
+      "type": "integer"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/SpatialFact"
+      },
+      "maxItems": 50,
+      "title": "Rows",
+      "type": "array"
+    },
+    "truncated": {
+      "default": false,
+      "title": "Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "query_echo",
+    "matched_count",
+    "returned_count",
+    "dataset_version",
+    "as_of",
+    "elapsed_ms"
+  ],
+  "title": "SpatialQueryResult",
+  "type": "object"
+}

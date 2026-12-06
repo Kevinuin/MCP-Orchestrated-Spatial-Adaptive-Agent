@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "description": "Aggregate over one group; ``group_key`` is ``__all__`` for global stats.",
+  "properties": {
+    "count": {
+      "minimum": 0,
+      "title": "Count",
+      "type": "integer"
+    },
+    "group_key": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Group Key",
+      "type": "string"
+    },
+    "max_green_ratio": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Green Ratio"
+    },
+    "mean_green_ratio": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mean Green Ratio"
+    },
+    "min_green_ratio": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Min Green Ratio"
+    },
+    "total_area_m2": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Total Area M2"
+    }
+  },
+  "required": [
+    "group_key",
+    "count"
+  ],
+  "title": "SpatialAggregate",
+  "type": "object"
+}
