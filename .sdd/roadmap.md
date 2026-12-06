@@ -1,0 +1,137 @@
+# MOSAA 路线图（Roadmap）
+
+> 版本：v0.1（M0 草案）· 状态：待 G1 验收 · 最后更新：2026-12-07
+> 上位文档：[mission.md](mission.md)、[tech-stack.md](tech-stack.md)、[global-standards.md](global-standards.md)
+> 状态标记见 [global-standards.md §0](global-standards.md)。
+
+---
+
+## 1. 阶段原则
+
+1. **小步可回滚**：每个里程碑结束必须处于"可运行 + 可 revert"状态，不允许跨里程碑的半成品残留。
+2. **先契约后实现**：任何跨模块接口，先有 `specs/shared/` 与 `mosaa_contracts/`，再写实现。
+3. **先登记后删除**：电商资产的删除必须先写进 [migration-register.md](migration-register.md)，且删除提交单独成提交。
+4. **不承诺日期**：只承诺顺序、退出条件与门禁；工作量以任务数与 S/M/L 给出。
+5. **验证优先于交付**：无法验证的里程碑不算完成（当前首要障碍是 R1）。
+
+## 2. 里程碑总表
+
+| 里程碑 | 目标 | 主要交付 | 退出条件 | 门禁 | 状态 |
+|:--|:--|:--|:--|:--|:--|
+| **M0** | 建立项目宪法与基线 | `.sdd/` 5 份文件；git 基线核实 | 5 份文件通过 G1；仓库干净可回滚 | **G1** | 进行中（本轮） |
+| **M1** | MCP 基建与样例数据 | `mosaa_contracts/`、MCP 客户端、MCP 服务骨架、政策/地块样例数据、数据库构建脚本 | 契约测试通过；`app` 能通过 stdio 调用一个 hello 工具；样例库可由脚本重建 | G2（共享契约） | [待建] |
+| **M2** | 两个领域工具 | `search_urban_policy`、`query_spatial_metrics`；TM-1 清除（检索内核抽到 `mosaa_core/`） | 两个工具可被 MCP 客户端调用并返回契约化结果；只读连接验证写入被拒 | F1/F2 逐任务批准 | [待建] |
+| **M3** | 编排闭环 | Router 语义替换、Plan-Execute-Reflect 循环、反思拒答 | S2/S3/S4 在离线模式可跑通；反思在 `max_reflection_rounds` 内终止 | F4 批准 | [待建] |
+| **M4** | 对外契约与验收 | API/SSE 字段扩展、前端展示、评测集替换、S1–S6 e2e | 六条行为判据全部有用例；CI 绿 | F5 批准 | [待建] |
+| **M5** | 退役与收口 | 电商资产分批删除完成、残留扫描、最终验收报告 | `migration-register` 全部 closed；残留扫描白名单之外为零 | F6 批准 + 终验 | [待建] |
+
+## 3. M0 详情（本轮）
+
+### 3.1 交付
+
+| 文件 | 内容 | 状态 |
+|:--|:--|:--|
+| [.sdd/mission.md](mission.md) | 定位、用户、核心问题、能力/非目标、成功判据 | 已写，待 G1 |
+| [.sdd/tech-stack.md](tech-stack.md) | 三层进程边界、依赖方向、选型与替代、数据与配置、门禁、TM-1 | 已写，待 G1 |
+| [.sdd/global-standards.md](global-standards.md) | 四态标记、依赖红线、四类横向约束、测试与变更纪律、多 Agent 隔离 | 已写，待 G1 |
+| [.sdd/roadmap.md](roadmap.md) | 本文件：里程碑、依赖、风险、回滚 | 已写，待 G1 |
+| [.sdd/migration-register.md](migration-register.md) | 电商资产登记表（保留/重写/退役）、批次与残留扫描 | 已写，待 G1 |
+
+### 3.2 D4 基线核实的结论（诚实记录）
+
+- 工作区**原本已有 git 仓库**：分支 `main`，工作区干净，329 个受控文件，`origin` 指向 fork（`Kevinuin/MCP-Orchestrated-Spatial-Adaptive-Agent`）。
+- 因此"git init + 首次基线提交"**不需要新建**：基线提交为 `2a12a62`（fork 上游 HEAD），本轮文档作为其上的独立提交，可用 `git revert` 单独撤销。
+- 上一轮我在阶段 0 报告中称"没有 `.git`"是**判断错误**（文件检索工具忽略了 `.git` 目录），此处更正；由此得出的"变更不可回滚"风险 R0 相应解除。
+- M0 产出的 5 份文档作为**独立提交**提交，便于与基线区分并可单独 revert。
+
+### 3.3 G1 验收清单（请 Owner 逐项确认）
+
+1. mission：三类目标用户与优先级是否认可？
+2. mission：非目标 1/4/5（不做 GIS、不做鉴权、不做公网）是否认可？
+3. mission：S1–S6 判据是否覆盖你关心的场景？是否需要增删？
+4. tech-stack：三层进程边界（app / 两个 MCP 服务 / 契约包）与依赖方向是否认可？
+5. tech-stack：TM-1（临时复用 `app/retrieval`，M2 末消除）是否接受？
+6. global-standards：门禁数值（总覆盖 70%、新模块 85%）、提交规范、多 Agent 隔离规则是否认可？
+7. roadmap：里程碑顺序（M1 基建 → M2 工具 → M3 编排 → M4 对外 → M5 退役）是否认可？
+
+## 4. 里程碑详情与依赖
+
+### 4.1 依赖 DAG
+
+```
+M0(.sdd) ──► M1(contracts + MCP 骨架 + 样例数据)
+                     │
+        ┌────────────┴─────────────┐
+        ▼                          ▼
+   M2a(F1 政策工具)          M2b(F2 指标工具)      ← 可并行，但共享 contracts
+        └────────────┬─────────────┘
+                     ▼
+             M2c(TM-1 消除：mosaa_core 抽取)
+                     ▼
+             M3(F4 Router + Reflect 循环)
+                     ▼
+             M4(F5 API/前端/评测)
+                     ▼
+             M5(F6 退役收口 + 终验)
+```
+
+### 4.2 各里程碑的任务级要点（详细 `tasks.md` 在各 feature 批准后产出）
+
+**M1（S/M/L：L）**
+- `mosaa_contracts/`：`ToolDescriptor`、`ToolInvocation`、`ToolOutcome`、`PolicyEvidence`、`SpatialFact`、`ReflectionVerdict`、错误码枚举；导出 JSON Schema 供 MCP 使用。
+- MCP 客户端：stdio 启动/握手/`tools/list`/`tools/call`/超时/重试/`trace_id` 透传/错误映射/白名单；假服务端用于测试。
+- 服务骨架：`mcp_servers/urban_policy`、`mcp_servers/spatial_metrics` 各暴露一个 `health` 工具，验证端到端链路。
+- **样例数据（D3）**：`data/fixtures/plots.csv`（30–50 行，含 `plot_id/district/area_m2/green_ratio/land_use/as_of/dataset_version`）、`data/fixtures/urban_policy/*.md`（3 份）+ 1 份小 PDF、`scripts/build_spatial_db.py`。
+  > 本轮未执行 D3 的原因：样例字段必须先由 `specs/shared/spatial-data-contract.md` 定稿（G2 门禁），否则会把未批准的假设固化进数据文件。M1 第一件事即产出该契约并落数据。
+- 退出：`pytest -m mcp` 绿；`python scripts/build_spatial_db.py --check` 可重建并校验；`app` 起进程能列出两个服务的工具清单。
+
+**M2（L）**
+- F1：政策库替换、`DocumentCategory` 语义替换、`document_id` 跨机可复现（L3 修正）、索引版本化、引用带页码/章节/生效期。
+- F2：`plots` 表读取、条件过滤（district / area 区间 / green_ratio 阈值）、单位与口径校验、`as_of` 回显、只读连接。
+- M2c：把检索内核从 `app/retrieval/` 抽到 `mosaa_core/`，`app/` 只保留编排适配；删除 TM-1。
+- 退出：两个工具各自的契约测试 + 集成测试绿；TM-1 从 tech-stack 表中标记 closed。
+
+**M3（M/L）**
+- Router：意图/复杂度语义替换（政策 / 指标 / 复合 / 直接 / 拒答），保留规则兜底。
+- Reflector：`sufficient / missing_aspects / action` 结构化裁决；`retry|replan|refuse` 三条边；`max_reflection_rounds` 上限与状态收敛判据；与现有 `faithfulness` 的分工必须写清（检索级 / 计划级 / 答案级）。
+- 退出：S2/S3/S4 离线通过；注入"永不充分"的假工具验证必然终止。
+
+**M4（M）**
+- API/SSE：`evidence[]`、`spatial_facts[]`、`reflection`、`degraded_backends[]`；前端 `types.ts` 同步展示。
+- 评测：`eval/dataset/` 换空间语料；`MEASURED.md` 重跑并注明口径；CI 覆盖率不下降。
+- 退出：S1–S6 e2e 全绿；README 与 docs 叙事改为 MOSAA。
+
+**M5（S）**
+- 按 [migration-register.md](migration-register.md) 的批次完成剩余删除（B1–B5），每批单独提交 + 回滚窗口。
+- 残留扫描（§5 词表）结果贴进最终报告。
+- 退出：终验报告区分"已实现/已验证/未验证/不适用"。
+
+## 5. 回滚策略
+
+| 场景 | 回滚单位 | 命令 |
+|:--|:--|:--|
+| 文档/规范写错 | 单个提交 | `git revert <sha>` |
+| 某个 MCP 工具不可用 | 该服务目录 + 注册配置 | revert 对应 feat 提交；服务可独立停用 |
+| 索引/数据损坏 | 重建脚本 | `python scripts/build_spatial_db.py --rebuild`；政策索引删除后重建 |
+| 退役误删 | 该批次提交 | 批次单独提交，`git revert` 即可恢复；回滚窗口 = 下一批次开始前 |
+| 编排循环上线后回归 | M3 整体 | revert M3 分支合并提交，保留 M2 工具层 |
+
+## 6. 风险登记
+
+| ID | 风险 | 影响 | 触发/信号 | 缓解 | 状态 |
+|:--|:--|:--|:--|:--|:--|
+| **R1** | 当前会话 shell 被沙箱阻断（UNC 工作区 ACL 授权失败），测试无法执行 | 所有"已验证"无法达标 | `pwsh` 命令直接报 `windows-acl workspace grant failed` | 授权一次 `danger-full-access` 执行校验，或修 ACL；每次验证单独申请 | **未解决** |
+| R2 | MCP 进程生命周期复杂（僵尸进程、启动超时、stdout 污染协议） | 问答偶发挂起 | 客户端握手超时率高 | 启动健康检查 + 进程回收 + 协议日志隔离（stdout 只走协议） | [待建] |
+| R3 | 反思循环不收敛 | 请求超时、费用失控 | 单请求反思次数 > 上限 | `max_reflection_rounds=2` + 总步数上限 + 假工具必终止测试 | [待建] |
+| R4 | 两份索引漂移（服务端索引与 app 侧不一致） | 回答引用了不存在的 chunk | 引用校验失败率 > 0 | 索引版本号写入每条证据并在回答回显；契约测试校验 | [待建] |
+| R5 | TM-1 临时依赖被长期保留 | 边界被侵蚀，解耦名存实亡 | M2 末未清除 | M2 退出条件硬性绑定；PR 审查红线 | [待建] |
+| R6 | 评测集不替换导致指标失真 | CI 绿但无意义 | `eval/dataset/` 仍含电商语料 | M4 硬性替换 + 口径重写 | [待建] |
+| R7 | 真实政策数据缺失，样例不足以证明能力 | 验收被质疑"只对样例有效" | 用户提问超出样例覆盖 | 明确标注样例边界；把"真实数据接入"列为 M5 之后的独立里程碑 | [待建] |
+| R8 | 反思与既有 `faithfulness` 拒答重复 | 双重拒答、阈值冲突 | 同一问题出现两种拒答理由 | 分层职责写入 F4 spec；单测覆盖各层边界 | [待建] |
+| R9 | `document_id` 绝对路径问题（L3）未修 | 索引不可复现、Qdrant 重复点 | 两台机器 chunk_id 不同 | F1 中修正并重建索引 | [待建] |
+
+## 7. 变更记录
+
+| 日期 | 版本 | 变更 |
+|:--|:--|:--|
+| 2026-12-07 | v0.1 | M0 建立：5 份宪法文件；记录 D1–D5 决策；更正"无 .git"的错误判断；登记 R1–R9 |
