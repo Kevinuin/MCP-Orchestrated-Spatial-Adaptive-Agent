@@ -1,6 +1,6 @@
 # 电商资产迁移登记表（Migration Register）
 
-> 版本：v0.1（M0 草案）· 状态：待 G1 验收 · 最后更新：2026-12-07
+> 版本：v1.0 · 状态：**G1 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](mission.md)、[global-standards.md §10](global-standards.md)、[roadmap.md](roadmap.md)
 > 用途：**先登记、后删除**。任何电商资产的删除/改写，若不在本表登记，视为违规变更。
 

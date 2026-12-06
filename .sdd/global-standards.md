@@ -1,6 +1,6 @@
 # MOSAA 全局工程标准（Global Standards）
 
-> 版本：v0.1（M0 草案）· 状态：待 G1 验收 · 最后更新：2026-12-07
+> 版本：v1.0 · 状态：**G1 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](mission.md) · 同位文档：[tech-stack.md](tech-stack.md) · 下游文档：`specs/*/plan.md`、`specs/*/tasks.md`
 > 本文是**强制约束**。任何实现与本文冲突时，先修本文或改实现，不得"先跑通再说"。
 

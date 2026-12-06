@@ -1,6 +1,6 @@
 # MOSAA 技术栈与架构边界（Tech Stack）
 
-> 版本：v0.1（M0 草案）· 状态：待 G1 验收 · 最后更新：2026-12-07
+> 版本：v1.0 · 状态：**G1 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](mission.md) · 下游文档：[global-standards.md](global-standards.md)、[roadmap.md](roadmap.md)、`specs/shared/*`
 > 状态标记见 [global-standards.md §0](global-standards.md)。
 
