@@ -26,6 +26,10 @@ dependencies = [
     "tenacity>=9.0.0,<10",
     "prometheus-client>=0.21.0,<0.22",
     "sse-starlette>=2.1.0,<3",
+    # MCP SDK (FastMCP). 1.x is the line compatible with the fastapi/starlette
+    # pins above on Python <3.14; on 3.14 the SDK requires starlette>=0.48, so
+    # dev environments there need a newer fastapi (tracked in roadmap R10).
+    "mcp>=1.26.0,<2",
 ]
 
 [project.optional-dependencies]
@@ -59,6 +63,9 @@ include = ["app*", "eval*", "mosaa_contracts*"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "mcp: spawns an MCP server over stdio (local process, no network)",
+]
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]

@@ -32,7 +32,7 @@
 | 持久化 | SQLAlchemy 2.0 async + aiosqlite/asyncpg | 2.0.36 | [已实现] `create_all`，Alembic 未接入启动 |
 | 缓存/限流 | 内存默认 / Redis 可选 | redis 5.2 | [已实现] |
 | 观测 | prometheus-client + python-json-logger | 0.21 / 3.x | [已实现] |
-| **MCP** | **无任何 MCP SDK 依赖** | — | **[待建]** 现有 [app/mcp/](../app/mcp/) 是硬编码常量表 + 裸 HTTP POST |
+| MCP | `mcp`（FastMCP）· 锁文件 1.27.2，范围 `>=1.26,<2` | 1.26–<2 | [已实现] 真 stdio 握手 + 工具发现 + 调用；旧假 MCP（`runtime`/`adapter`）仍在仓库但不参与新链路，M2 退役 |
 
 ## 3. 目标架构：三层进程边界 + 一个契约包
 
@@ -151,6 +151,7 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 | `mypy` | 已接入，`files = ["app", "eval"]`，关闭 `override` 检查 | 新增包 `mosaa_contracts/`、`mcp_servers/` 必须纳入 mypy 范围 |
 | `pytest --cov=app --cov=eval --cov-fail-under=70` | 已接入 | 总覆盖率不下降；**新增模块单文件覆盖率 ≥85%** |
 | `uv lock --check` | 已接入 | 新增 `mcp` 依赖必须同时更新锁文件 |
+| MCP 集成测试 | — | `pytest -m mcp`：本地子进程 stdio 往返，不依赖网络 |
 | 新增 MCP 集成测试 | — | 标记 `@pytest.mark.mcp`，默认离线可跑（用假服务端），不依赖网络 |
 
 ## 9. 依赖变更流程
