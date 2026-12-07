@@ -20,7 +20,7 @@
 |:--|:--|:--|:--|:--|:--|
 | **M0** | 建立项目宪法与基线 | `.sdd/` 5 份文件；git 基线核实 | 5 份文件通过 G1；仓库干净可回滚 | **G1** | 已完成（G1 通过 2026-12-07） |
 | **M1** | MCP 基建与样例数据 | `mosaa_contracts/`、MCP 客户端、MCP 服务骨架、政策/地块样例数据、数据库构建脚本 | 契约测试通过；`app` 能通过 stdio 调用一个 hello 工具；样例库可由脚本重建 | G2（共享契约） | **已完成（2026-12-07）**：39 项测试通过（契约 32 + stdio 往返 7）；`mcp` 1.27.2 已锁；两个服务 `health` 可被客户端调用 |
-| **M2** | 两个领域工具 | `search_urban_policy`、`query_spatial_metrics`；TM-1 清除（检索内核抽到 `mosaa_core/`） | 两个工具可被 MCP 客户端调用并返回契约化结果；只读连接验证写入被拒 | F1/F2 逐任务批准 | [待建] |
+| **M2** | 两个领域工具 | `search_urban_policy`、`query_spatial_metrics`；TM-1 清除（检索内核抽到 `mosaa_core/`） | 两个工具可被 MCP 客户端调用并返回契约化结果；只读连接验证写入被拒 | F1/F2 逐任务批准 | 进行中：F2 规范三件套已出（G3 待批，2026-12-07）；F1 未启动 |
 | **M3** | 编排闭环 | Router 语义替换、Plan-Execute-Reflect 循环、反思拒答 | S2/S3/S4 在离线模式可跑通；反思在 `max_reflection_rounds` 内终止 | F4 批准 | [待建] |
 | **M4** | 对外契约与验收 | API/SSE 字段扩展、前端展示、评测集替换、S1–S6 e2e | 六条行为判据全部有用例；CI 绿 | F5 批准 | [待建] |
 | **M5** | 退役与收口 | 电商资产分批删除完成、残留扫描、最终验收报告 | `migration-register` 全部 closed；残留扫描白名单之外为零 | F6 批准 + 终验 | [待建] |
@@ -141,3 +141,4 @@ M0(.sdd) ──► M1(contracts + MCP 骨架 + 样例数据)
 | 2026-12-07 | v1.1 | G1 通过（5 份文件 v1.0）；回写 Owner 三项业务批复；R1 由"沙箱阻断"更新为"依赖未安装"；M1 启动，起草 `specs/shared/` 两份契约待 G2 |
 | 2026-12-07 | v1.2 | G2 通过（契约 v1.0.0，8 项开放问题已裁定）；M1 第二阶段完成：`mosaa_contracts/`（Pydantic + JSON Schema 导出一致性校验）、样例数据（40 行地块 + 3 份政策占位）、`scripts/build_spatial_db.py`（只读校验）；32 项契约测试通过；R1 更新为 asyncpg/Python 3.14 阻塞 |
 | 2026-12-07 | v1.3 | M1 完成：引入 `mcp` 1.27.2（锁文件 228 包已更新）、两个 FastMCP 服务骨架（`health` 工具）、`app/mcp/client.py`（stdio 发现/调用/错误翻译/白名单/审计）、7 项 stdio 往返测试；`app/mcp/__init__.py` 改为惰性再导出；新增 R10（3.14 starlette 依赖错配） |
+| 2026-12-07 | v1.4 | M2 启动：F2（query_spatial_metrics）spec/plan/tasks 三件套完成（G3 待批）；提出契约增量 C1（`far`）/C2（`gt`/`lt`）→ 空间契约 2.0.0、工具契约 1.1.0；明确删除范围仅限被替代的假 MCP（其余留 F6） |
