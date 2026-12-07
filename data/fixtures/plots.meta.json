@@ -5,12 +5,13 @@
   "row_count": 40,
   "sample": true,
   "notice": "示例数据，非真实统计。仅用于本地闭环测试与演示，不得作为规划决策依据。",
-  "source": "人工构造（架构师按 specs/shared/spatial-data-contract.md 生成）",
+  "source": "人工构造（架构师按 specs/shared/spatial-data-contract.md 2.0.0 生成）",
   "columns": {
     "plot_id": "地块唯一标识，正则 ^PLOT-[0-9]{4}$",
     "district": "行政区/片区中文名，用于条件过滤",
     "area_m2": "用地面积，单位平方米，保留至多 2 位小数",
     "green_ratio": "绿地率，小数比例（0.35 表示 35%），范围 [0,1]，保留至多 4 位小数",
+    "far": "容积率，地面以上总建筑面积 ÷ 用地面积，无量纲，范围 (0,20]，保留至多 2 位小数",
     "land_use": "用地分类代码（国标口径的简化示例），如 R2/R1/G1/M0/B1/C2",
     "as_of": "数据截面日期，ISO-8601；本数据集为单期快照",
     "dataset_version": "数据集版本，YYYY.NN"
@@ -20,13 +21,35 @@
     "green_ratio": "绿地面积 ÷ 用地面积；绿地面积不单独建列（决策 spatial-Q2，2026-12-07）",
     "rounding": "入库前四舍五入到上述精度；进入回答证据链后不再二次取整"
   },
+  "far_convention": {
+    "definition": "far = 地面以上总建筑面积 ÷ 用地面积，无量纲",
+    "ranges_by_land_use": {
+      "G1": "0.04–0.09（公共绿地，几乎无建筑）",
+      "M0": "1.40–2.10（工业）",
+      "R1": "1.50–2.20（一类居住）",
+      "R2": "2.10–3.30（二类居住）",
+      "B1": "3.10–4.20（商业）",
+      "C2": "2.10–2.60（公共设施）"
+    },
+    "note": "示例值用于演示阈值查询，不代表任何真实地块的规划许可指标"
+  },
   "district_convention": "本期使用中文行政区名，不引入行政区划代码（决策 spatial-Q3）；后续如需机器可读编码，新增可选列 district_code",
   "coverage": {
     "districts": ["杨浦区", "徐汇区", "浦东新区", "静安区"],
     "land_use_codes": ["R2", "R1", "G1", "M0", "B1", "C2"],
     "green_ratio_range": [0.08, 0.64],
+    "far_range": [0.04, 4.2],
     "rows_below_0_30": 18,
-    "boundary_rows_at_0_30": ["PLOT-0016", "PLOT-0035"]
+    "boundary_rows_at_0_30": ["PLOT-0016", "PLOT-0035"],
+    "rows_far_above_2": 24,
+    "rows_residential_below_30": 9,
+    "ac2_expected_ids": ["PLOT-0002", "PLOT-0005", "PLOT-0009", "PLOT-0019", "PLOT-0026", "PLOT-0031"],
+    "ac2_query": "land_use in (R1,R2) AND green_ratio < 0.30 AND far > 2.0",
+    "ac2_excluded_by_design": {
+      "PLOT-0016": "绿地率恰为 0.30，不满足 < 0.30（严格上界）",
+      "PLOT-0012": "容积率 1.60，不满足 > 2.0（严格下界）",
+      "PLOT-0003": "用地性质为 G1，不在 R1/R2 内"
+    }
   },
   "rebuild": "python scripts/build_spatial_db.py --rebuild  # 从本 CSV 生成 data/spatial/spatial_metrics.db（只读）"
 }

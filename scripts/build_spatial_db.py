@@ -50,6 +50,7 @@ CREATE TABLE plots (
     district        TEXT NOT NULL CHECK (length(district) BETWEEN 2 AND 32),
     area_m2         REAL NOT NULL CHECK (area_m2 > 0 AND area_m2 <= 1000000),
     green_ratio     REAL NOT NULL CHECK (green_ratio >= 0 AND green_ratio <= 1),
+    far             REAL NOT NULL CHECK (far > 0 AND far <= 20),
     land_use        TEXT NOT NULL CHECK (land_use GLOB '[A-Z][0-9]' OR land_use GLOB '[A-Z]'),
     as_of           TEXT NOT NULL CHECK (length(as_of) = 10),
     dataset_version TEXT NOT NULL CHECK (dataset_version GLOB '[0-9][0-9][0-9][0-9].[0-9][0-9]')
@@ -131,14 +132,15 @@ def _write_sqlite(
     try:
         connection.executescript(SCHEMA_SQL)
         connection.executemany(
-            "INSERT INTO plots (plot_id, district, area_m2, green_ratio, land_use, as_of, dataset_version)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO plots (plot_id, district, area_m2, green_ratio, far, land_use, as_of, dataset_version)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 (
                     fact.plot_id,
                     fact.district,
                     fact.area_m2,
                     fact.green_ratio,
+                    fact.far,
                     fact.land_use,
                     fact.as_of.isoformat(),
                     fact.dataset_version,
@@ -170,6 +172,24 @@ def _verify(path: Path, facts: list[SpatialFact]) -> None:
         count = connection.execute("SELECT COUNT(*) FROM plots").fetchone()[0]
         if count != len(facts):
             raise SystemExit(f"row count mismatch: db={count} csv={len(facts)}")
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(plots)")]
+        expected_columns = [
+            "plot_id",
+            "district",
+            "area_m2",
+            "green_ratio",
+            "far",
+            "land_use",
+            "as_of",
+            "dataset_version",
+        ]
+        if columns != expected_columns:
+            raise SystemExit(f"column layout mismatch: {columns}")
+        out_of_range = connection.execute(
+            "SELECT COUNT(*) FROM plots WHERE far <= 0 OR far > 20"
+        ).fetchone()[0]
+        if out_of_range:
+            raise SystemExit(f"{out_of_range} rows violate the far range (0, 20]")
         districts = {row[0] for row in connection.execute("SELECT DISTINCT district FROM plots")}
         expected = {fact.district for fact in facts}
         if districts != expected:
@@ -187,8 +207,8 @@ def check_readonly(path: Path) -> bool:
     try:
         try:
             connection.execute(
-                "INSERT INTO plots (plot_id, district, area_m2, green_ratio, land_use, as_of, dataset_version)"
-                " VALUES ('PLOT-9999', '测试区', 1.0, 0.5, 'R2', '2026-06-30', '2026.01')"
+                "INSERT INTO plots (plot_id, district, area_m2, green_ratio, far, land_use, as_of, dataset_version)"
+                " VALUES ('PLOT-9999', '测试区', 1.0, 0.5, 2.0, 'R2', '2026-06-30', '2026.01')"
             )
         except sqlite3.OperationalError as exc:
             return "readonly" in str(exc).lower() or "read-only" in str(exc).lower()
@@ -232,6 +252,10 @@ def cross_check_meta(facts: list[SpatialFact], meta: dict[str, Any]) -> list[str
     declared_below = coverage.get("rows_below_0_30")
     if isinstance(declared_below, int) and declared_below != below:
         warnings.append(f"meta rows_below_0_30={declared_below} but csv has {below}")
+    far_above = sum(1 for fact in facts if fact.far > 2.0)
+    declared_far = coverage.get("rows_far_above_2")
+    if isinstance(declared_far, int) and declared_far != far_above:
+        warnings.append(f"meta rows_far_above_2={declared_far} but csv has {far_above}")
     return warnings
 
 
@@ -255,6 +279,11 @@ def main(argv: list[str] | None = None) -> int:
 
     meta = load_meta(args.meta)
     warnings = cross_check_meta(facts, meta)
+    ac2_ids = sorted(
+        fact.plot_id
+        for fact in facts
+        if fact.land_use in {"R1", "R2"} and fact.green_ratio < 0.30 and fact.far > 2.0
+    )
     summary: dict[str, Any] = {
         "ok": True,
         "csv": str(args.csv),
@@ -263,6 +292,8 @@ def main(argv: list[str] | None = None) -> int:
         "as_of": facts[0].as_of.isoformat(),
         "districts": sorted({fact.district for fact in facts}),
         "rows_below_0_30": sum(1 for fact in facts if fact.green_ratio < 0.30),
+        "rows_far_above_2": sum(1 for fact in facts if fact.far > 2.0),
+        "ac2_ids": ac2_ids,
         "warnings": warnings,
     }
     if args.check:

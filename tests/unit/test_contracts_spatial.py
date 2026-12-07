@@ -28,15 +28,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_CSV = REPO_ROOT / "data" / "fixtures" / "plots.csv"
 FIXTURE_META = REPO_ROOT / "data" / "fixtures" / "plots.meta.json"
 
-# Contract 2.0.0 requires `far`; the fixture gains it in T1. These dataset-level
-# tests are *blocked* until then, so they skip (and resume automatically once the
-# column lands) instead of being marked xfail, which would mask the real reason.
-FIXTURE_HAS_FAR = "far" in FIXTURE_CSV.read_text(encoding="utf-8-sig").splitlines()[0].split(",")
-requires_fixture_far = pytest.mark.skipif(
-    not FIXTURE_HAS_FAR,
-    reason="C1: data/fixtures/plots.csv gains the far column in T1",
-)
-
 
 def _fact_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
@@ -232,7 +223,6 @@ def test_dataset_rules() -> None:
         validate_dataset([], today=date(2026, 12, 7))
 
 
-@requires_fixture_far
 def test_fixture_dataset_matches_committed_csv() -> None:
     """The committed fixture must satisfy the contract, not just the models."""
     with FIXTURE_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -247,9 +237,27 @@ def test_fixture_dataset_matches_committed_csv() -> None:
         "PLOT-0016",
         "PLOT-0035",
     ]
+    assert sum(1 for fact in facts if fact.far > 2.0) == 24
+    assert (min(fact.far for fact in facts), max(fact.far for fact in facts)) == (0.04, 4.2)
 
 
-@requires_fixture_far
+def test_ac2_golden_set_is_present_in_fixture() -> None:
+    """F2 AC-2: residential, green_ratio < 0.30, far > 2.0 -> exactly six plots."""
+    with FIXTURE_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
+        facts = validate_dataset(list(csv.DictReader(handle)), today=date(2026, 12, 7))
+
+    expected = ["PLOT-0002", "PLOT-0005", "PLOT-0009", "PLOT-0019", "PLOT-0026", "PLOT-0031"]
+    matched = sorted(
+        fact.plot_id
+        for fact in facts
+        if fact.land_use in {"R1", "R2"} and fact.green_ratio < 0.30 and fact.far > 2.0
+    )
+    assert matched == expected
+    # near-misses stay out: 0.30 is not "below 0.30", 1.6 is not "above 2.0"
+    assert "PLOT-0016" not in matched
+    assert "PLOT-0012" not in matched
+
+
 def test_fixture_meta_is_consistent_with_csv() -> None:
     meta = json.loads(FIXTURE_META.read_text(encoding="utf-8"))
     with FIXTURE_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -259,3 +267,12 @@ def test_fixture_meta_is_consistent_with_csv() -> None:
     assert meta["as_of"] == facts[0].as_of.isoformat()
     assert meta["row_count"] == len(facts)
     assert meta["coverage"]["rows_below_0_30"] == sum(1 for f in facts if f.green_ratio < 0.30)
+    assert meta["coverage"]["rows_far_above_2"] == sum(1 for f in facts if f.far > 2.0)
+    assert meta["coverage"]["ac2_expected_ids"] == [
+        "PLOT-0002",
+        "PLOT-0005",
+        "PLOT-0009",
+        "PLOT-0019",
+        "PLOT-0026",
+        "PLOT-0031",
+    ]
