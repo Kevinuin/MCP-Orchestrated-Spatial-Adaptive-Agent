@@ -27,6 +27,7 @@ SCHEMAS: dict[str, type[BaseModel]] = {
     "spatial_filters": spatial.SpatialFilters,
     "area_range": spatial.AreaRange,
     "green_ratio_range": spatial.GreenRatioRange,
+    "far_range": spatial.FarRange,
     "spatial_fact": spatial.SpatialFact,
     "spatial_aggregate": spatial.SpatialAggregate,
     "spatial_query_result": spatial.SpatialQueryResult,

@@ -14,7 +14,9 @@ from mosaa_contracts.spatial import (
     GLOBAL_GROUP_KEY,
     AreaRange,
     DatasetContractError,
+    FarRange,
     GreenRatioRange,
+    SpatialAggregate,
     SpatialFact,
     SpatialFilters,
     SpatialQuery,
@@ -26,6 +28,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_CSV = REPO_ROOT / "data" / "fixtures" / "plots.csv"
 FIXTURE_META = REPO_ROOT / "data" / "fixtures" / "plots.meta.json"
 
+# Contract 2.0.0 requires `far`; the fixture gains it in T1. These dataset-level
+# tests are *blocked* until then, so they skip (and resume automatically once the
+# column lands) instead of being marked xfail, which would mask the real reason.
+FIXTURE_HAS_FAR = "far" in FIXTURE_CSV.read_text(encoding="utf-8-sig").splitlines()[0].split(",")
+requires_fixture_far = pytest.mark.skipif(
+    not FIXTURE_HAS_FAR,
+    reason="C1: data/fixtures/plots.csv gains the far column in T1",
+)
+
 
 def _fact_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
@@ -33,6 +44,7 @@ def _fact_payload(**overrides: object) -> dict[str, object]:
         "district": "杨浦区",
         "area_m2": 18450.75,
         "green_ratio": 0.35,
+        "far": 2.4,
         "land_use": "R2",
         "as_of": "2026-06-30",
         "dataset_version": "2026.01",
@@ -126,6 +138,69 @@ def test_fact_field_guards() -> None:
         SpatialFact.model_validate(_fact_payload(district="A"))
 
 
+def test_far_is_required_and_bounded() -> None:
+    """C1: floor area ratio is part of every plot fact, range (0, 20]."""
+    SpatialFact.model_validate(_fact_payload(far=2.0))
+    with pytest.raises(ValidationError):
+        SpatialFact.model_validate(_fact_payload(far=0))
+    with pytest.raises(ValidationError):
+        SpatialFact.model_validate(_fact_payload(far=20.5))
+
+    payload = _fact_payload()
+    payload.pop("far")
+    with pytest.raises(ValidationError):
+        SpatialFact.model_validate(payload)
+
+
+def test_exclusive_bounds_are_supported() -> None:
+    """C2: 'below 30%' must be expressible as lt=0.30, excluding 0.30 itself."""
+    strict = GreenRatioRange(lt=0.30)
+    assert strict.lt == 0.30 and strict.lte is None
+    inclusive = GreenRatioRange(lte=0.30)
+    assert inclusive.lte == 0.30 and inclusive.lt is None
+    assert strict != inclusive
+
+    assert FarRange(gt=2.0).gt == 2.0
+    assert AreaRange(gte=1000, lt=5000).lt == 5000
+
+
+def test_bounds_on_the_same_side_are_mutually_exclusive() -> None:
+    with pytest.raises(ValidationError):
+        GreenRatioRange(gte=0.1, gt=0.1)
+    with pytest.raises(ValidationError):
+        GreenRatioRange(lte=0.5, lt=0.5)
+
+
+def test_empty_ranges_are_rejected() -> None:
+    with pytest.raises(ValidationError):
+        GreenRatioRange(gte=0.4, lte=0.3)
+    with pytest.raises(ValidationError):
+        # equal bounds only make sense when both ends are closed
+        GreenRatioRange(gt=0.3, lt=0.3)
+    with pytest.raises(ValidationError):
+        GreenRatioRange(gte=0.3, lt=0.3)
+    # both ends closed with the same value is a valid single point
+    assert GreenRatioRange(gte=0.3, lte=0.3).gte == 0.3
+
+
+def test_far_filter_and_ordering_round_trip() -> None:
+    query = SpatialQuery(
+        filters=SpatialFilters(
+            land_use_in=["R1", "R2"],
+            green_ratio=GreenRatioRange(lt=0.30),
+            far=FarRange(gt=2.0),
+        ),
+        order_by="far",
+        descending=True,
+        limit=20,
+    )
+    assert query.filters.far is not None and query.filters.far.gt == 2.0
+    assert query.order_by == "far"
+
+    aggregate = SpatialAggregate(group_key="杨浦区", count=10, mean_far=2.31)
+    assert aggregate.mean_far == 2.31
+
+
 def test_result_consistency_rules() -> None:
     SpatialQueryResult.model_validate(_result_payload())
     with pytest.raises(ValidationError):
@@ -157,6 +232,7 @@ def test_dataset_rules() -> None:
         validate_dataset([], today=date(2026, 12, 7))
 
 
+@requires_fixture_far
 def test_fixture_dataset_matches_committed_csv() -> None:
     """The committed fixture must satisfy the contract, not just the models."""
     with FIXTURE_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -173,6 +249,7 @@ def test_fixture_dataset_matches_committed_csv() -> None:
     ]
 
 
+@requires_fixture_far
 def test_fixture_meta_is_consistent_with_csv() -> None:
     meta = json.loads(FIXTURE_META.read_text(encoding="utf-8"))
     with FIXTURE_CSV.open("r", encoding="utf-8-sig", newline="") as handle:

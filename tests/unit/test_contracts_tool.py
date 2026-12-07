@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -299,3 +300,21 @@ def test_contracts_package_does_not_import_upper_layers() -> None:
                 if name.split(".")[0] in {"app", "mcp_servers"}:
                     offenders.append(f"{path.name}: {name}")
     assert offenders == [], f"contracts must not import upper layers: {offenders}"
+
+
+def test_contract_sources_have_no_cjk_or_replacement_chars() -> None:
+    """Contracts stay free of CJK so encoding accidents cannot hide.
+
+    A PowerShell round-trip once turned the Chinese district example in
+    ``spatial.py`` into mojibake that no test noticed. Chinese belongs in the
+    servers, fixtures and docs; the contract package stays ASCII.
+    """
+    pattern = re.compile(r"[\u4e00-\u9fff\ufffd]")
+    package = REPO_ROOT / "mosaa_contracts"
+    paths = [*package.rglob("*.py"), *(package / "schema").rglob("*.json")]
+    offenders = [
+        path.relative_to(REPO_ROOT).as_posix()
+        for path in paths
+        if pattern.search(path.read_text(encoding="utf-8"))
+    ]
+    assert offenders == [], f"CJK or replacement chars found in contracts: {offenders}"

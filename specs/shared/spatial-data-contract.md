@@ -1,6 +1,6 @@
 # 共享契约：空间指标数据（Spatial Data Contract）
 
-> 契约版本：**1.0.0** · 状态：**G2 已批准（2026-12-07）** · 最后更新：2026-12-07
+> 契约版本：**2.0.0** · 状态：**G3 已批准（2026-12-07，C1 `far` / C2 `gt`·`lt`）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](../../.sdd/mission.md)、[tech-stack.md](../../.sdd/tech-stack.md) · 同级契约：[tool-contract.md](tool-contract.md)
 > 下游消费方：`mosaa_contracts/`（代码）、F2 `query_spatial_metrics`（MCP 服务）、F5 前端展示、F2 的契约测试
 > 状态标记见 [global-standards.md §0](../../.sdd/global-standards.md)。
@@ -47,16 +47,17 @@
 | `district` | TEXT | `str` | 长度 2–32 | — | `杨浦区` |
 | `area_m2` | REAL | `float` | `0 < x <= 1_000_000`；有效数字 ≥1 | **平方米**，非公顷、非亩 | `18450.75` |
 | `green_ratio` | REAL | `float` | `0.0 <= x <= 1.0` | **小数比例**（0.35 表示 35%），**禁止存百分数** | `0.35` |
+| `far` | REAL | `float` | `0 < x <= 20` | **容积率**（地面以上总建筑面积 ÷ 用地面积），无量纲，2 位小数 | `2.40` |
 | `land_use` | TEXT | `str` | `^[A-Z][0-9]?$` | 用地分类代码 | `R2` |
 | `as_of` | TEXT | `date`（ISO-8601） | `^\d{4}-\d{2}-\d{2}$`；不得晚于今天 | 数据截面日期 | `2026-06-30` |
 | `dataset_version` | TEXT | `str` | `^\d{4}\.\d{2}$`；同表内唯一 | 数据集版本 | `2026.01` |
 
 ### 4.1 数值精度与展示规则
 
-1. **存储即真值**：`area_m2` 保留至多 2 位小数，`green_ratio` 保留至多 4 位小数；写入前四舍五入到该精度。
+1. **存储即真值**：`area_m2` 与 `far` 保留至多 2 位小数，`green_ratio` 保留至多 4 位小数；写入前四舍五入到该精度。
 2. **证据不二次取整**：进入回答证据链（`SpatialFact`）的数值必须与数据库值**完全一致**，不得在契约层再取整。
 3. **展示层才转百分比**：`green_ratio` 只在最终渲染时转为 `x * 100` 并保留 1 位小数，且必须同时展示"%"与原始比例字段名，避免 0.35 被读成 35。
-4. **越界即错误**：`green_ratio > 1`、`area_m2 <= 0`、`as_of` 非法 → 数据集校验失败，**不得静默裁剪或截断**。
+4. **越界即错误**：`green_ratio > 1`、`area_m2 <= 0`、`far <= 0`、`far > 20`、`as_of` 非法 → 数据集校验失败，**不得静默裁剪或截断**。
 
 ## 5. 查询请求契约 `SpatialQuery`
 
@@ -80,29 +81,42 @@
         "district_in": {"type": "array", "items": {"type": "string", "minLength": 2, "maxLength": 32}, "maxItems": 10},
         "land_use_in": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][0-9]?$"}, "maxItems": 10},
         "area_m2": {"$ref": "#/$defs/range_m2"},
-        "green_ratio": {"$ref": "#/$defs/range_ratio"}
+        "green_ratio": {"$ref": "#/$defs/range_ratio"},
+        "far": {"$ref": "#/$defs/range_far"}
       }
     },
     "group_by": {"type": "string", "enum": ["district", "land_use"], "description": "仅分组统计时使用"},
     "aggregates": {
       "type": "array",
-      "items": {"type": "string", "enum": ["count", "mean_green_ratio", "total_area_m2", "min_green_ratio", "max_green_ratio"]},
-      "maxItems": 5
+      "items": {"type": "string", "enum": ["count", "mean_green_ratio", "total_area_m2", "min_green_ratio", "max_green_ratio", "mean_far"]},
+      "maxItems": 6
     },
-    "order_by": {"type": "string", "enum": ["plot_id", "area_m2", "green_ratio"], "default": "plot_id"},
+    "order_by": {"type": "string", "enum": ["plot_id", "area_m2", "green_ratio", "far"], "default": "plot_id"},
     "descending": {"type": "boolean", "default": false},
     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}
   },
   "$defs": {
-    "range_m2": {
+    "range_bounds": {
       "type": "object", "additionalProperties": false,
-      "properties": {"gte": {"type": "number", "minimum": 0}, "lte": {"type": "number", "minimum": 0}},
-      "description": "闭区间；只给一侧表示单边约束"
+      "properties": {
+        "gte": {"type": "number", "description": "下界，包含"},
+        "gt":  {"type": "number", "description": "下界，不包含（与 gte 互斥）"},
+        "lte": {"type": "number", "description": "上界，包含"},
+        "lt":  {"type": "number", "description": "上界，不包含（与 lte 互斥）"}
+      },
+      "description": "同侧只能给一个边界；两侧相等时仅 gte+lte 合法"
+    },
+    "range_m2": {
+      "allOf": [{"$ref": "#/$defs/range_bounds"}],
+      "description": "面积区间（㎡）；只给一侧表示单边约束"
     },
     "range_ratio": {
-      "type": "object", "additionalProperties": false,
-      "properties": {"gte": {"type": "number", "minimum": 0, "maximum": 1}, "lte": {"type": "number", "minimum": 0, "maximum": 1}},
-      "description": "闭区间；单位是比例（0.30 表示 30%）"
+      "allOf": [{"$ref": "#/$defs/range_bounds"}],
+      "description": "比例区间；0.30 表示 30%"
+    },
+    "range_far": {
+      "allOf": [{"$ref": "#/$defs/range_bounds"}],
+      "description": "容积率区间（无量纲，0–20）；'大于 2.0' 用 gt=2.0"
     }
   }
 }
@@ -113,7 +127,9 @@
 | 情形 | 处理 |
 |:--|:--|
 | `plot_ids` 与 `filters` 都缺失 | 允许；返回按 `order_by` 排序的前 `limit` 条（用于"列几个地块"这类问题） |
-| `gte > lte` | 拒绝：`INVALID_TOOL_ARGUMENTS`（不自动交换） |
+| `gte > lte` / `gt > lt` 等空区间 | 拒绝：`INVALID_TOOL_ARGUMENTS`（不自动交换） |
+| 同侧给两个边界（`gte` 与 `gt`，或 `lte` 与 `lt`） | 拒绝：`INVALID_TOOL_ARGUMENTS`（不做优先级选择） |
+| 上下界相等但有一侧为开（如 `gt=0.3, lt=0.3`） | 拒绝：空区间；等值仅 `gte`+`lte` 合法 |
 | `limit` 缺省 | 取 10；上限 50，超过即拒绝（不静默截断） |
 | `group_by` 有值但 `aggregates` 为空 | 拒绝：分组无意义（避免"分组了但没给指标"的歧义） |
 | 未知字段 / 多余字段 | 拒绝（strict schema），防止上游悄悄传拼写错误的过滤条件 |
@@ -130,6 +146,7 @@
       "district": "杨浦区",
       "area_m2": 18450.75,
       "green_ratio": 0.35,
+      "far": 2.4,
       "land_use": "R2",
       "as_of": "2026-06-30",
       "dataset_version": "2026.01"
@@ -139,7 +156,7 @@
   "returned_count": 10,
   "truncated": true,
   "aggregates": [
-    {"group_key": "杨浦区", "count": 12, "mean_green_ratio": 0.2814, "total_area_m2": 201334.5}
+    {"group_key": "杨浦区", "count": 12, "mean_green_ratio": 0.2814, "mean_far": 2.31, "total_area_m2": 201334.5}
   ],
   "dataset_version": "2026.01",
   "as_of": "2026-06-30",
@@ -179,85 +196,28 @@
 | 变更类型 | 处理 |
 |:--|:--|
 | 新增可选字段（如 `plot_name`） | 契约版本 minor +1；旧消费方忽略即可 |
+| 新增**必填**字段（如 v2.0.0 的 `far`） | major +1；同步 fixture、构建脚本、schema 导出与全部消费方 |
 | 语义变更（如 `green_ratio` 改存百分数） | **禁止**；必须新增字段并走 major +1 + 迁移说明 |
 | 删除字段 / 改类型 | major +1；同步 `mosaa_contracts/`、F5 前端、契约测试 |
 | `dataset_version` 与 `contract_version` 的关系 | **相互独立**：前者是数据批次，后者是 schema 版本；两者都必须出现在结果中，但不得互相替代 |
 
-## 9. Pydantic 模型草案（落地在 `mosaa_contracts/spatial.py`，M1 实现）
+## 9. 代码实现与权威来源
+
+契约的**权威定义**是 `mosaa_contracts/spatial.py` 与 `mosaa_contracts/schema/*.schema.json`（由 `python -m mosaa_contracts.schema_export` 生成，`--check` 校验漂移）。本文只解释语义，不重复贴模型代码，避免两份真相。
+
+区间校验的行为约定（已在实现中）：
 
 ```python
-from datetime import date
-from typing import Literal
-
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-
-class SpatialRange(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    gte: float | None = None
-    lte: float | None = None
-
-
-class SpatialFilters(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    district_in: list[str] = Field(default_factory=list, max_length=10)
-    land_use_in: list[str] = Field(default_factory=list, max_length=10)
-    area_m2: SpatialRange | None = None
-    green_ratio: SpatialRange | None = None
-
-
-class SpatialQuery(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    plot_ids: list[str] = Field(default_factory=list, max_length=50)
-    filters: SpatialFilters = Field(default_factory=SpatialFilters)
-    group_by: Literal["district", "land_use"] | None = None
-    aggregates: list[
-        Literal["count", "mean_green_ratio", "total_area_m2", "min_green_ratio", "max_green_ratio"]
-    ] = Field(default_factory=list, max_length=5)
-    order_by: Literal["plot_id", "area_m2", "green_ratio"] = "plot_id"
-    descending: bool = False
-    limit: int = Field(default=10, ge=1, le=50)
-
-    @model_validator(mode="after")
-    def _check(self) -> "SpatialQuery":
-        for rng in (self.filters.area_m2, self.filters.green_ratio):
-            if rng and rng.gte is not None and rng.lte is not None and rng.gte > rng.lte:
-                raise ValueError("range gte must be <= lte")
-        if self.group_by and not self.aggregates:
-            raise ValueError("group_by requires at least one aggregate")
-        return self
-
-
-class SpatialFact(BaseModel):
-    """一条地块事实；进入回答证据链时字段不得删减。"""
-    plot_id: str
-    district: str
-    area_m2: float
-    green_ratio: float
-    land_use: str
-    as_of: date
-    dataset_version: str
-
-
-class SpatialAggregate(BaseModel):
-    group_key: str
-    count: int
-    mean_green_ratio: float | None = None
-    total_area_m2: float | None = None
-    min_green_ratio: float | None = None
-    max_green_ratio: float | None = None
-
-
-class SpatialQueryResult(BaseModel):
-    query_echo: SpatialQuery
-    rows: list[SpatialFact]
-    matched_count: int
-    returned_count: int
-    truncated: bool
-    aggregates: list[SpatialAggregate] = Field(default_factory=list)
-    dataset_version: str
-    as_of: date
-    elapsed_ms: float
+# 同侧互斥
+GreenRatioRange(gte=0.1, gt=0.1)   # 拒绝
+# 空区间拒绝
+GreenRatioRange(gte=0.4, lte=0.3)  # 拒绝
+GreenRatioRange(gt=0.3, lt=0.3)    # 拒绝（等值必须两端都包含）
+# 单点合法
+GreenRatioRange(gte=0.3, lte=0.3)  # 合法
+# S2 场景
+FarRange(gt=2.0)                   # 容积率严格大于 2.0
+GreenRatioRange(lt=0.30)           # 绿地率严格小于 30%（0.30 不入选）
 ```
 
 ## 10. 契约测试清单（F2 `tasks.md` 必须逐条安排）
@@ -265,10 +225,10 @@ class SpatialQueryResult(BaseModel):
 | # | 测试 | 期望 |
 |:--|:--|:--|
 | T1 | 按 `plot_id` 精确查询 | 命中 1 行，字段与夹具 CSV 一致 |
-| T2 | `green_ratio` 阈值过滤（`lte: 0.30`） | 结果全部 ≤ 0.30，边界值被包含 |
+| T2 | 区间过滤：`green_ratio` 分别用 `lte: 0.30` / `lt: 0.30` | 前者包含 0.30 边界，后者不包含；两者结果集必须不同 |
 | T3 | `matched_count > limit` | `truncated=true`，`rows` 长度 = limit |
 | T4 | 无匹配条件 | `ok=true`、`rows=[]`、`matched_count=0`（不得报错） |
-| T5 | `gte > lte` | 拒绝，错误码 `INVALID_TOOL_ARGUMENTS` |
+| T5 | 非法区间：`gte > lte`、同侧双边界、等值开区间 | 均拒绝，错误码 `INVALID_TOOL_ARGUMENTS` |
 | T6 | 未知字段 `greenratio` | 拒绝（strict），提示未知字段名 |
 | T7 | 只读连接写入 | 失败（`readonly database`） |
 | T8 | 数据库缺失 | `SPATIAL_DATA_UNAVAILABLE`，且不影响其他工具的调用记录 |
@@ -287,3 +247,10 @@ Owner 已全部裁定，且均已落入 `mosaa_contracts/spatial.py`：
 | Q2 | 是否需要"面积口径"字段？ | **本期只存绿地率结果**；面积口径写入元数据文件，不建列 | `data/fixtures/plots.meta.json` 的 `area_convention` |
 | Q3 | `district` 是否对齐行政区划代码？ | **本期用中文名**；后续以可选字段 `district_code` 引入（minor 变更） | `SpatialFilters.district_in` |
 | Q4 | 是否允许 `group_by=None` 时返回全局统计？ | **允许**：`aggregates` 非空且 `group_by` 为空时，`group_key` 固定为 `__all__` | `GLOBAL_GROUP_KEY` 常量 + `SpatialQuery` 校验 |
+
+## 12. 变更记录
+
+| 日期 | 版本 | 变更 | 兼容性 |
+|:--|:--|:--|:--|
+| 2026-12-07 | 1.0.0 | 首个版本：7 列、闭区间、`SpatialQuery/Result` | — |
+| 2026-12-07 | **2.0.0** | **C1** 新增必填 `far`（容积率，`(0,20]`，2 位小数）、`filters.far`、`order_by="far"`、`aggregates` 增 `mean_far`；**C2** 三个区间类型增加 `gt`/`lt`（同侧互斥、空区间拒绝、等值仅两端包含合法） | **breaking**：唯一消费方在仓库内，迁移 = 重建 fixture/库/schema/测试（F2 T0/T1） |

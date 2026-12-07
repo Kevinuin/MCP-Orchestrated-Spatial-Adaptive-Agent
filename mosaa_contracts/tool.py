@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from mosaa_contracts.errors import ERROR_SPECS, ToolErrorCode
 
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"
 
 TOOL_NAME_PATTERN = r"^[a-z][a-z0-9_]{2,63}$"
 SEMVER_PATTERN = r"^\d+\.\d+\.\d+$"

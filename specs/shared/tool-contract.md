@@ -1,6 +1,6 @@
 # 共享契约：MCP 工具（Tool Contract）
 
-> 契约版本：**1.0.0** · 状态：**G2 已批准（2026-12-07）** · 最后更新：2026-12-07
+> 契约版本：**1.1.0** · 状态：**G3 已批准（2026-12-07）** · 最后更新：2026-12-07
 > 上位文档：[mission.md](../../.sdd/mission.md)、[tech-stack.md](../../.sdd/tech-stack.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 同级契约：[spatial-data-contract.md](spatial-data-contract.md)（`query_spatial_metrics` 的参数与结果形状由其定义）
 > 下游消费方：`mosaa_contracts/`（代码）、F3 MCP 客户端、F1/F2 服务端、F4 编排节点、F5 前端、契约测试
@@ -138,6 +138,15 @@
 - `ok=true` 时 `error` 必须为 `null`；`ok=false` 时 `data` 必须为 `null`。二者互斥，**不允许"部分成功"**。
 - `truncated=true` 时 `data` 内必须另有 `matched_count`（或 `total`）说明真实总量，否则上层无法判断"是否需要缩小条件再查"。
 - `meta.source` 必须与工具归属一致，防止代理转发时来源失真。
+
+### 6.1 谁产出 envelope（1.1.0 明确）
+
+| 失败来源 | 产出方 | 示例 |
+|:--|:--|:--|
+| 工具级（参数非法、数据不可用、内部异常） | **服务端**返回 `ToolOutcome`，客户端只做 `model_validate` 复核 | `INVALID_TOOL_ARGUMENTS`、`SPATIAL_DATA_UNAVAILABLE` |
+| 传输级（超时、进程崩溃、握手失败、载荷非法） | **客户端**合成 `ToolOutcome` | `MCP_TIMEOUT`、`MCP_UNAVAILABLE`、`MCP_SCHEMA_MISMATCH` |
+
+理由：只有服务端知道业务错误码；只有客户端知道传输发生了什么。客户端收到 envelope 后必须校验 `meta.source` 与配置一致，不一致即 `MCP_SCHEMA_MISMATCH`。
 
 ## 7. 错误码
 
@@ -309,3 +318,10 @@
 | Q2 | 是否需要 `notifications/progress`？ | **本期不做**；长检索由 `timeout_s` 兜底 | `ToolDescriptor.timeout_s` |
 | Q3 | 是否允许两个工具并发调用？ | **允许并发，回答必须等两者都返回**；是否真并行由 F4 spec 决定 | F4（M3），本文只约束"等齐再答" |
 | Q4 | `policy_id` 用文件名主干是否足够稳定？ | **采用文件名主干 + 索引记录 `source_sha256`**；重命名视为数据变更（`index_version` 递增） | `PolicyEvidence.policy_id` + F1 索引元数据 |
+
+## 14. 变更记录
+
+| 日期 | 版本 | 变更 | 兼容性 |
+|:--|:--|:--|:--|
+| 2026-12-07 | 1.0.0 | 首个版本：descriptor、invocation/outcome envelope、8 个错误码、两个工具 schema | — |
+| 2026-12-07 | **1.1.0** | §6.1 明确 envelope 生产者（服务端负责工具级、客户端负责传输级）；`query_spatial_metrics` 的 schema 随空间契约 2.0.0 变化（`far`、`gt`/`lt`） | envelope 形状不变，向后兼容 |

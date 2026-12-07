@@ -1,6 +1,7 @@
 {
   "schemas": [
     "area_range.schema.json",
+    "far_range.schema.json",
     "green_ratio_range.schema.json",
     "invocation_meta.schema.json",
     "policy_evidence.schema.json",
@@ -18,6 +19,6 @@
     "tool_outcome.schema.json",
     "tool_outcome_meta.schema.json"
   ],
-  "spatial_contract_version": "1.0.0",
-  "tool_contract_version": "1.0.0"
+  "spatial_contract_version": "2.0.0",
+  "tool_contract_version": "1.1.0"
 }

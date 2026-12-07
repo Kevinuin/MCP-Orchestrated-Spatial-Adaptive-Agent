@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Floor area ratio interval (dimensionless).",
+  "properties": {
+    "gt": {
+      "anyOf": [
+        {
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gt"
+    },
+    "gte": {
+      "anyOf": [
+        {
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gte"
+    },
+    "lt": {
+      "anyOf": [
+        {
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lt"
+    },
+    "lte": {
+      "anyOf": [
+        {
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lte"
+    }
+  },
+  "title": "FarRange",
+  "type": "object"
+}

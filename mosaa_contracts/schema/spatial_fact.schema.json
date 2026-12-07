@@ -24,6 +24,13 @@
       "title": "District",
       "type": "string"
     },
+    "far": {
+      "description": "Floor area ratio: total floor area divided by site area.",
+      "exclusiveMinimum": 0,
+      "maximum": 20.0,
+      "title": "Far",
+      "type": "number"
+    },
     "green_ratio": {
       "maximum": 1.0,
       "minimum": 0.0,
@@ -46,6 +53,7 @@
     "district",
     "area_m2",
     "green_ratio",
+    "far",
     "land_use",
     "as_of",
     "dataset_version"

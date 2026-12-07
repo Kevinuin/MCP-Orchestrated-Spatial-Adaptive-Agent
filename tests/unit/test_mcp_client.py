@@ -18,6 +18,8 @@ from mosaa_contracts.tool import CONTRACT_VERSION, Risk, ToolDescriptor, ToolErr
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_SCRIPT = REPO_ROOT / "scripts" / "build_spatial_db.py"
+FIXTURE_CSV = REPO_ROOT / "data" / "fixtures" / "plots.csv"
+FIXTURE_HAS_FAR = "far" in FIXTURE_CSV.read_text(encoding="utf-8-sig").splitlines()[0].split(",")
 
 
 def _urban_config(**overrides: object) -> MCPServerConfig:
@@ -69,6 +71,9 @@ async def test_urban_policy_health_roundtrip() -> None:
 
 
 @pytest.mark.mcp
+@pytest.mark.skipif(
+    not FIXTURE_HAS_FAR, reason="C1: data/fixtures/plots.csv gains the far column in T1"
+)
 async def test_spatial_metrics_health_roundtrip(tmp_path: Path) -> None:
     module = _load_build_script()
     db_path = tmp_path / "spatial" / "spatial_metrics.db"

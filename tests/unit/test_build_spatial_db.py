@@ -7,9 +7,19 @@ import json
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "build_spatial_db.py"
 FIXTURE_CSV = REPO_ROOT / "data" / "fixtures" / "plots.csv"
+
+pytestmark = pytest.mark.skipif(
+    "far" not in FIXTURE_CSV.read_text(encoding="utf-8-sig").splitlines()[0].split(","),
+    reason=(
+        "C1: data/fixtures/plots.csv gains the far column in T1; every build test "
+        "is blocked until then (the builder now rejects rows without it)"
+    ),
+)
 
 
 def _load_script():

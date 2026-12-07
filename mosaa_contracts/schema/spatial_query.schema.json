@@ -4,6 +4,20 @@
       "additionalProperties": false,
       "description": "Area interval in square metres.",
       "properties": {
+        "gt": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
         "gte": {
           "anyOf": [
             {
@@ -17,6 +31,20 @@
           ],
           "default": null,
           "title": "Gte"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
         },
         "lte": {
           "anyOf": [
@@ -36,10 +64,88 @@
       "title": "AreaRange",
       "type": "object"
     },
+    "FarRange": {
+      "additionalProperties": false,
+      "description": "Floor area ratio interval (dimensionless).",
+      "properties": {
+        "gt": {
+          "anyOf": [
+            {
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
+        "gte": {
+          "anyOf": [
+            {
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gte"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
+        },
+        "lte": {
+          "anyOf": [
+            {
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lte"
+        }
+      },
+      "title": "FarRange",
+      "type": "object"
+    },
     "GreenRatioRange": {
       "additionalProperties": false,
       "description": "Green ratio interval as a proportion: 0.30 means 30%.",
       "properties": {
+        "gt": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
         "gte": {
           "anyOf": [
             {
@@ -53,6 +159,20 @@
           ],
           "default": null,
           "title": "Gte"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
         },
         "lte": {
           "anyOf": [
@@ -88,13 +208,25 @@
           "default": null
         },
         "district_in": {
-          "description": "Administrative district names, e.g. 鏉ㄦ郸鍖? Empty means no restriction.",
+          "description": "Administrative district names, e.g. Yangpu. Empty means no restriction.",
           "items": {
             "type": "string"
           },
           "maxItems": 10,
           "title": "District In",
           "type": "array"
+        },
+        "far": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FarRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Floor area ratio interval, e.g. {'gt': 2.0} for strict 'above 2.0'."
         },
         "green_ratio": {
           "anyOf": [
@@ -131,7 +263,8 @@
           "mean_green_ratio",
           "total_area_m2",
           "min_green_ratio",
-          "max_green_ratio"
+          "max_green_ratio",
+          "mean_far"
         ],
         "type": "string"
       },
@@ -176,7 +309,8 @@
       "enum": [
         "plot_id",
         "area_m2",
-        "green_ratio"
+        "green_ratio",
+        "far"
       ],
       "title": "Order By",
       "type": "string"

@@ -2,6 +2,20 @@
   "additionalProperties": false,
   "description": "Area interval in square metres.",
   "properties": {
+    "gt": {
+      "anyOf": [
+        {
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gt"
+    },
     "gte": {
       "anyOf": [
         {
@@ -15,6 +29,20 @@
       ],
       "default": null,
       "title": "Gte"
+    },
+    "lt": {
+      "anyOf": [
+        {
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lt"
     },
     "lte": {
       "anyOf": [

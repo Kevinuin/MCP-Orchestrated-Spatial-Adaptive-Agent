@@ -17,6 +17,7 @@ Boundary rules (see .sdd/tech-stack.md §3.1):
 from mosaa_contracts.spatial import (
     CONTRACT_VERSION as SPATIAL_CONTRACT_VERSION,
     AreaRange,
+    FarRange,
     GreenRatioRange,
     SpatialAggregate,
     SpatialFact,
@@ -44,6 +45,7 @@ __all__ = [
     "SPATIAL_CONTRACT_VERSION",
     "TOOL_CONTRACT_VERSION",
     "AreaRange",
+    "FarRange",
     "GreenRatioRange",
     "SpatialAggregate",
     "SpatialFact",

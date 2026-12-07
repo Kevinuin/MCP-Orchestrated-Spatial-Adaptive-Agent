@@ -27,6 +27,20 @@
       "default": null,
       "title": "Max Green Ratio"
     },
+    "mean_far": {
+      "anyOf": [
+        {
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mean Far"
+    },
     "mean_green_ratio": {
       "anyOf": [
         {
