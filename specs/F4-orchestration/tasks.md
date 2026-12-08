@@ -1,7 +1,22 @@
 # F4 · 原子任务（Router + Plan-Execute-Reflect）
 
-> 版本：v0.1（G3 待批）· 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
+> 版本：v1.0（G3 已批准；T0–T9 已实现）· 最后更新：2026-12-08 · 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
 > 规则：一次一个任务、一次提交；开工前确认前置；交付必须给"已实现/已验证/未验证"。
+
+## 执行状态（2026-12-08）
+
+| 任务 | 状态 | 证据 |
+|:--|:--|:--|
+| T0 错误码 | ✅ | `EVIDENCE_INSUFFICIENT` / `EVIDENCE_UNSUPPORTED`；MCP 五码正式入枚举；`test_error_codes.py` |
+| T1 测试环境 | ✅ | langgraph / sqlalchemy / aiosqlite 安装并可导入（版本高于项目 pin，见 roadmap R11） |
+| T2 能力与信号 | ✅ | `test_capability_routing.py`（16 项） |
+| T3 规则规划器 | ✅ | `test_rule_planner.py`（7 项） |
+| T4 路由节点与图 | ✅ | `test_graph_topology.py`（2 项）；`retrieve_docs` 已退出空间路径 |
+| T5 Reflector | ✅ | `test_reflector.py`（13 项：三成因/动作/终止/不可用/引用保留） |
+| T6 拒答与分层 | ✅ | `test_refusal_mapping.py`（7 项：文案、错误码、核验跳过与恰好一次） |
+| T7 端到端 | ✅ | `test_orchestration_graph.py`（10 项：AC-1…AC-9 + 规则规划器） |
+| T8 台账 | ✅ | 本文、spec、roadmap、tech-stack、error-codes |
+| T9 回归 | ✅ | 186 项可运行测试通过；ruff/mypy 干净 |
 
 ---
 

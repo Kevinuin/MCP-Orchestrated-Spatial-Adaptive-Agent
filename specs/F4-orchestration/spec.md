@@ -1,6 +1,6 @@
 # F4 · 编排层业务规范（Router + Plan-Execute-Reflect）
 
-> 版本：v0.1（G3 待批）· 所属里程碑：M3 · 最后更新：2026-12-08
+> 版本：v1.0（G3 已批准；T0–T9 已实现）· 所属里程碑：M3 · 最后更新：2026-12-08
 > 上位文档：[mission.md](../../.sdd/mission.md)（S1–S6）、[global-standards.md](../../.sdd/global-standards.md)、[tool-contract.md](../shared/tool-contract.md)
 > 下游文档：[plan.md](plan.md)、[tasks.md](tasks.md)
 
@@ -116,6 +116,8 @@
 4. 不改动 F1/F2 的服务端契约（只消费其现有输出）。
 
 ## 10. 待 Owner 裁定（G3）
+
+> **裁定结果（2026-12-08）**：Q1 批准（新增两个错误码）；Q2 批准（≤2 轮、≤6 次调用）；Q3 批准（反思规则化、不用 LLM）；Q4 批准（不可用时给部分答案并标注缺失能力）。
 
 | ID | 问题 | 建议 |
 |:--|:--|:--|

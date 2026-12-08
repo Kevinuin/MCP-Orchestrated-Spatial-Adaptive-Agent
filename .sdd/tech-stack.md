@@ -170,7 +170,7 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 | `urban_policy` MCP 服务 | 是（契约 1.2.0） | 是（`health` + `search_urban_policy`，`mosaa_core` 内核） | 是（AC-1…AC-9 集成测试 + 内核单测） |
 | `spatial_metrics` MCP 服务 + 只读 SQLite | 是（契约 2.0.0） | 是（`query_spatial_metrics`） | 是（AC-1…AC-9 集成测试） |
 | 混合检索栈 | 是（现有） | 是（`mosaa_core`：BM25 + 向量 + RRF + 精排；旧 `app/retrieval` 冻结） | 是（25 项内核单测） |
-| Plan-Execute-Reflect 循环 | 否（待 F4 spec） | 否 | 否 |
+| Plan-Execute-Reflect 循环 | 是（F4 spec） | 是（能力路由 + 规则规划器 + Reflector） | 是（10 项端到端 + 22 项单元） |
 | 前端契约扩展 | 否 | 否 | 否 |
 | 电商资产退役 | 是（migration-register） | 部分（假 MCP 已删，38 项待处理） | 部分（T7 grep 校验） |
 
