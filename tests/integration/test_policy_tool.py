@@ -32,9 +32,10 @@ def _config(policy_dir: Path | None, *, timeout_s: float = 30.0) -> MCPServerCon
 
 
 async def _search(client: MCPClient, query: PolicySearchQuery):
+    # Flat arguments per tool-contract §8.1.
     return await client.call_tool(
         "search_urban_policy",
-        {"query": query.model_dump(mode="json", exclude_none=True)},
+        query.model_dump(mode="json", exclude_none=True),
         trace_id=TRACE,
     )
 

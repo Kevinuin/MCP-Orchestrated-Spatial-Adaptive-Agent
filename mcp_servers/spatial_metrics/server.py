@@ -12,9 +12,10 @@ import os
 import time
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
+from pydantic import Field
 
 from mcp_servers.common import (
     SourceName,
@@ -27,8 +28,13 @@ from mcp_servers.spatial_metrics.query import build_plan
 from mcp_servers.spatial_metrics.repository import SpatialDataUnavailable, SpatialRepository
 from mosaa_contracts.spatial import (
     CONTRACT_VERSION as SPATIAL_CONTRACT_VERSION,
+    PLOT_ID_PATTERN,
+    AggregateKind,
+    AggregateName,
+    OrderBy,
     SpatialAggregate,
     SpatialFact,
+    SpatialFilters,
     SpatialQuery,
     SpatialQueryResult,
 )
@@ -110,24 +116,41 @@ def _count_plan():
         "查询地块级空间指标（面积、绿地率、容积率），支持多条件过滤、排序与分组聚合。"
         "何时用：某地块/某区县/某类用地的面积、绿地率、容积率是多少；按阈值筛选地块。"
         "何时不用：问政策条文或义务（那是 search_urban_policy）；不知道地块编号时不要编造。"
-        "参数 query 必须符合 SpatialQuery："
-        "filters 内条件取 AND；district_in 为中文区县名；land_use_in 为代码（R1/R2/G1/M0/B1/C2）；"
-        "area_m2/green_ratio/far 各支持 gte/gt/lte/lt 四个边界，同侧只能给一个，"
-        "green_ratio 用小数比例（0.30 表示 30%，'低于 30%' 用 lt=0.30）；"
+        "参数：plot_ids 精确查询（PLOT-0007）；filters 内条件取 AND，district_in 为中文区县名，"
+        "land_use_in 为代码（R1/R2/G1/M0/B1/C2）；area_m2/green_ratio/far 各支持 gte/gt/lte/lt，"
+        "同侧只能给一个，green_ratio 用小数比例（0.30 表示 30%，'低于 30%' 用 lt=0.30）；"
         "limit 默认 10、最大 50；group_by 只能是 district/land_use 且必须配 aggregates。"
         "返回 rows（地块明细）、matched_count（过滤后总数）、returned_count、truncated、"
         "aggregates（分组统计）以及 dataset_version/as_of（回答必须回显）。"
     ),
 )
-def query_spatial_metrics(query: SpatialQuery) -> dict[str, Any]:
+def query_spatial_metrics(
+    plot_ids: list[Annotated[str, Field(pattern=PLOT_ID_PATTERN)]] | None = None,
+    filters: SpatialFilters | None = None,
+    group_by: AggregateKind | None = None,
+    aggregates: list[AggregateName] | None = None,
+    order_by: OrderBy = "plot_id",
+    descending: bool = False,
+    limit: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict[str, Any]:
+    """Flat arguments, exactly as advertised in tool-contract §9."""
     started = time.perf_counter()
     repo = SpatialRepository(database_path())
     try:
+        query = SpatialQuery(
+            plot_ids=plot_ids or [],
+            filters=filters or SpatialFilters(),
+            group_by=group_by,
+            aggregates=aggregates or [],
+            order_by=order_by,
+            descending=descending,
+            limit=limit,
+        )
         repo.validate()
         plan = build_plan(query)
         matched = repo.count(plan)
         rows = repo.fetch(plan)
-        aggregates = repo.aggregate(plan) if plan.aggregate_exprs else []
+        aggregate_rows = repo.aggregate(plan) if plan.aggregate_exprs else []
         meta = repo.read_meta()
         result = SpatialQueryResult(
             query_echo=query,
@@ -135,7 +158,7 @@ def query_spatial_metrics(query: SpatialQuery) -> dict[str, Any]:
             matched_count=matched,
             returned_count=len(rows),
             truncated=matched > len(rows),
-            aggregates=[SpatialAggregate.model_validate(row) for row in aggregates],
+            aggregates=[SpatialAggregate.model_validate(row) for row in aggregate_rows],
             dataset_version=meta["dataset_version"],
             as_of=date.fromisoformat(meta["as_of"]),
             elapsed_ms=_elapsed_ms(started),

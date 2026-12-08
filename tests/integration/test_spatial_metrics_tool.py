@@ -53,8 +53,12 @@ def _config(db_path: Path | None, *, timeout_s: float = 20.0) -> MCPServerConfig
 
 
 async def _call(client: MCPClient, query: SpatialQuery):
-    arguments = {"query": query.model_dump(mode="json", exclude_none=True)}
-    return await client.call_tool("query_spatial_metrics", arguments, trace_id=TRACE)
+    # Tool arguments are flat (tool-contract §9), exactly what an external client sends.
+    return await client.call_tool(
+        "query_spatial_metrics",
+        query.model_dump(mode="json", exclude_none=True),
+        trace_id=TRACE,
+    )
 
 
 @pytest.mark.mcp
@@ -200,7 +204,7 @@ async def test_ac9_invalid_arguments_are_rejected(tmp_path: Path, capsys) -> Non
     async with MCPClient(_config(db_path)) as client:
         outcome = await client.call_tool(
             "query_spatial_metrics",
-            {"query": {"filters": {"greenratio": 0.3}}},  # typo must fail loudly
+            {"filters": {"greenratio": 0.3}},  # typo must fail loudly
             trace_id=TRACE,
         )
 

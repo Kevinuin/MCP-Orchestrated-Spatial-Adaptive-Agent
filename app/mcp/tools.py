@@ -47,8 +47,6 @@ class MCPToolAdapter(Tool):
         client: MCPClient,
         descriptor: ToolDescriptor,
         input_model: type[BaseModel],
-        *,
-        wrap_key: str = "query",
     ) -> None:
         self.name = descriptor.name
         self.description = descriptor.description
@@ -56,15 +54,14 @@ class MCPToolAdapter(Tool):
         self.input_model = input_model
         self._client = client
         self._descriptor = descriptor
-        self._wrap_key = wrap_key
 
     async def execute(self, parsed: BaseModel, context: ToolContext) -> ToolResult:
+        # The servers expose flat arguments (tool-contract §8.1/§9), so the model
+        # dump is sent as-is; no extra wrapper key is introduced.
         arguments: dict[str, Any] = parsed.model_dump(mode="json", exclude_none=True)
-        # Both MCP tools declare a single ``query`` parameter carrying the contract
-        # model, so the adapter always nests under that key.
         outcome = await self._client.call_tool(
             self.name,
-            {self._wrap_key: arguments},
+            arguments,
             trace_id=context.trace_id,
         )
         if outcome.ok:

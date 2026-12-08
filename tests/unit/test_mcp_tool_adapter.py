@@ -68,14 +68,16 @@ async def test_success_maps_to_tool_result() -> None:
     assert adapter.risk is ToolRisk.READ
 
 
-async def test_arguments_are_nested_under_query() -> None:
+async def test_arguments_are_sent_flat() -> None:
     client = FakeClient(_outcome_ok())
     adapter = MCPToolAdapter(client, _descriptor(), SpatialQuery)  # type: ignore[arg-type]
     await adapter.run({"plot_ids": ["PLOT-0007"]}, CONTEXT)
 
     name, arguments, trace_id = client.calls[0]
     assert name == "query_spatial_metrics"
-    assert arguments["query"]["plot_ids"] == ["PLOT-0007"]
+    # tool-contract §9: flat arguments, no wrapper key
+    assert arguments["plot_ids"] == ["PLOT-0007"]
+    assert "query" not in arguments
     assert trace_id == "trace-adapter-1"
 
 

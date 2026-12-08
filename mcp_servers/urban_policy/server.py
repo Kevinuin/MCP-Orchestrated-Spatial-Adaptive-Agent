@@ -12,9 +12,10 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
+from pydantic import Field
 
 from mcp_servers.common import (
     SourceName,
@@ -23,7 +24,12 @@ from mcp_servers.common import (
     error_outcome,
     ok_outcome,
 )
-from mosaa_contracts.tool import PolicySearchQuery, PolicySearchResult, ToolErrorCode
+from mosaa_contracts.tool import (
+    PolicyFilters,
+    PolicySearchQuery,
+    PolicySearchResult,
+    ToolErrorCode,
+)
 from mosaa_core.index import IndexStats, PolicyCorpusUnavailable, PolicyIndex
 from mosaa_core.rerank import Reranker, build_reranker
 from mosaa_core.search import PolicySearcher
@@ -148,15 +154,33 @@ def health() -> dict[str, Any]:
         "在空间治理政策库中检索条文片段，返回可回溯的证据（文件、章节、页码、生效期、辖区）。"
         "何时用：问规则、条件、义务、豁免、时限、适用范围等文本类问题。"
         "何时不用：问某地块的数值（用 query_spatial_metrics）；库中没有的话题不要编造。"
-        "参数 query：query 为自然语言问句（1–500 字）；top_k 默认 5、最大 20；"
+        "参数：query 为自然语言问句（1–500 字）；top_k 默认 5、最大 20；"
         "filters 支持 jurisdiction（中文辖区名）、doc_type（plan/regulation/guideline/other）、"
         "effective_after/effective_before（含当日）；min_score 只在同一 score_kind 内可比。"
         "返回 evidences（按分数降序，excerpt 为原文摘录）、returned_count、total、truncated、"
         "index_version；服务降级时 meta.degraded=true。"
     ),
 )
-def search_urban_policy(query: PolicySearchQuery) -> dict[str, Any]:
+def search_urban_policy(
+    query: Annotated[str, Field(min_length=1, max_length=500)],
+    top_k: Annotated[int, Field(ge=1, le=20)] = 5,
+    filters: PolicyFilters | None = None,
+    min_score: Annotated[float | None, Field(ge=0)] = None,
+) -> dict[str, Any]:
+    """Flat arguments, exactly as advertised in tool-contract §8.1."""
     started = time.perf_counter()
+    try:
+        validated = PolicySearchQuery(
+            query=query, top_k=top_k, filters=filters, min_score=min_score
+        )
+    except ValueError as exc:
+        return error_outcome(
+            ToolErrorCode.INVALID_TOOL_ARGUMENTS,
+            str(exc),
+            source=SERVICE_NAME,
+            latency_ms=round((time.perf_counter() - started) * 1000, 3),
+        )
+
     state = policy_state()
     if state.index is None:
         return error_outcome(
@@ -167,7 +191,7 @@ def search_urban_policy(query: PolicySearchQuery) -> dict[str, Any]:
         )
 
     searcher = PolicySearcher(state.index, reranker=state.reranker)
-    result = searcher.search(query)
+    result = searcher.search(validated)
     payload = PolicySearchResult(
         evidences=result.evidences,
         returned_count=len(result.evidences),
@@ -182,7 +206,7 @@ def search_urban_policy(query: PolicySearchQuery) -> dict[str, Any]:
         payload.total,
         result.score_kind,
         result.degraded,
-        _query_hash(query.query),
+        _query_hash(validated.query),
     )
     return ok_outcome(
         payload.model_dump(mode="json"),
