@@ -29,6 +29,33 @@
 
 ---
 
+## ⚠️ Data Disclaimer（数据声明）
+
+> **本项目仓库内的所有"政策"与"地块"数据均为合成的 Mock 数据，不是真实政策、真实地块或真实行政区划数据，不得用于实际规划、法律、投资或政务决策。**
+
+| 路径 | 内容 | 用途 |
+|:--|:--|:--|
+| `knowledge/urban_policy/*.md` | 3 篇**虚构**政策（机构名、条款号、数值、生效日期均为编造） | 覆盖阈值判断、缺失字段、条款冲突、引用格式等边界 |
+| `data/fixtures/plots.csv` + `plots.meta.json` | 40 行**合成**地块（区县名沿用真实地名，但地块、面积、绿地率、容积率均为构造值） | 覆盖 `gte/gt/lte/lt` 边界、极值、空结果、截断等场景 |
+| `eval/dataset/*.jsonl` | 基于上述合成数据构造的评测集 | 验证链路可复现，**不代表真实业务准确率** |
+
+- 数据中不含任何真实个人信息、真实地块坐标或未公开的政务数据；地名仅用于让示例可读。
+- README 与 `eval/MEASURED.md` 中的指标（P@1、通过率等）都是**合成语料上的可复现数字**，不能外推为生产效果。
+
+### Data-agnostic：换数据不换代码
+
+MOSAA 把"数据"与"能力"解耦：政策检索、地块查询、编排、拒答都只依赖**契约**（`mosaa_contracts`）与目录约定，不依赖具体文件内容。
+
+| 替换对象 | 做法 | 代码改动 |
+|:--|:--|:--|
+| 政策库 | 把符合 front-matter 约定的 Markdown 放进 `MOSAA_POLICY_DIR`（默认 `knowledge/urban_policy/`） | 无；服务首次调用时重建索引 |
+| 地块指标 | 按空间契约 2.0.0（8 列，含 `far`/`as_of`/`dataset_version`）准备 CSV，运行 `python scripts/build_spatial_db.py --csv <your.csv>` | 无；只读 SQLite 由脚本生成 |
+| 评测集 | 用 `scripts/build_eval_sets.py` 的模板替换问题与期望值 | 无；`--check` 防漂移 |
+
+真实数据接入时，契约校验会在**建库/建索引阶段显式失败**（而不是悄悄给出错误答案）；随后跑一遍 `pytest` 与 `python -m eval.runner --task all`，即可确认新数据没有破坏链路。换句话说：**换 raw data 即可无缝接入，边界与拒答逻辑保持不变。**
+
+---
+
 ## 这个项目解决什么
 
 城市空间问题很少是"查一条政策"就能回答的：
@@ -152,8 +179,8 @@ app/            API、LangGraph 编排、MCP 客户端、响应装配、会话/�
 mcp_servers/    FastMCP 服务：urban_policy、spatial_metrics
 mosaa_contracts/共享契约（Pydantic + JSON Schema + 漂移检查）
 mosaa_core/     领域无关检索内核（分块、BM25、向量、RRF、精排、索引版本）
-knowledge/urban_policy/  示例政策语料
-data/fixtures/           地块样例（40 行，含 far/as_of）
+knowledge/urban_policy/  合成示例政策语料（虚构，非真实政策）
+data/fixtures/           合成地块样例（40 行，含 far/as_of）
 frontend/       React + TypeScript 工作台
 eval/           四套空间评测集 + runner + 实测口径
 specs/          SDD 规范：shared / F1 / F2 / F4 / F5 / F6
@@ -167,7 +194,7 @@ scripts/        建库、语料检查、数据集生成、残留扫描、一键�
 
 ## 已知边界
 
-- 示例语料与合成地块，不含真实城市数据；生产接入需替换 `knowledge/urban_policy/` 与 `data/spatial/`。
+- **数据为合成 Mock**：`knowledge/` 与 `data/fixtures/` 均为构造数据，不是真实政策或地块，详见上方 **Data Disclaimer（数据声明）**；接入真实数据请替换 raw data（契约不变、代码不变）。
 - 本机无向量模型/精排模型时走 BM25 降级；在线 LLM 路径需配置 Key 后另行验证。
 - 开发机为 Python 3.14，部分依赖版本高于 `pyproject.toml` 锁定值（见 `.sdd/roadmap.md` R11）。
 
