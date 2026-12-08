@@ -82,11 +82,11 @@
 |:--|:--|:--|:--|:--|:--|
 | M-050 | [knowledge/](../knowledge/) 39 篇电商政策（return_*、shipping*、warranty*、coupon*、faq 等） | 删除（替换为 `knowledge/urban_policy/`） | 检索语料、评测金标、README 示例 | 索引文档数 = 新政策文件数；`grep -R "return_policy" .` 无命中（白名单除外） | 待处理 |
 | M-051 | [app/retrieval/ingest.py](../app/retrieval/ingest.py) `_CATEGORY_PREFIXES` + `category_for_stem()` | 改写 | 文档分类 | 单测覆盖新前缀表 | 待处理 |
-| M-052 | [eval/dataset/intent_100.jsonl](../eval/dataset/intent_100.jsonl) | 删除/替换 | 意图评测 | 新数据集行数与 schema 校验 | 待处理 |
-| M-053 | [eval/dataset/rag_eval.jsonl](../eval/dataset/rag_eval.jsonl) | 删除/替换 | 检索评测金标 | 同上 | 待处理 |
-| M-054 | [eval/dataset/e2e_eval.jsonl](../eval/dataset/e2e_eval.jsonl) | 删除/替换 | 端到端评测 | 同上 | 待处理 |
-| M-055 | [eval/runner.py](../eval/runner.py) 中的 `retrieval/intent/e2e` 任务定义 | 改写 | 评测入口 | `python -m eval.runner --help` 与新任务名一致 | 待处理 |
-| M-056 | [eval/MEASURED.md](../eval/MEASURED.md)、[docs/14-evaluation-report.md](../docs/14-evaluation-report.md) 的历史数字 | 改写 | 指标口径 | 重跑后数字与本文件一致；不可复现的标注清楚 | 待处理 |
+| M-052 | ~~[eval/dataset/intent_100.jsonl](../eval/dataset/intent_100.jsonl)~~ | 删除 | 意图评测 | 由 `routing_60.jsonl` 取代（能力集合匹配） | **已删除（F5，2026-12-08）** |
+| M-053 | ~~[eval/dataset/rag_eval.jsonl](../eval/dataset/rag_eval.jsonl)~~ | 删除 | 检索评测金标 | 由 `retrieval_40.jsonl` 取代 | **已删除（F5，2026-12-08）** |
+| M-054 | ~~[eval/dataset/e2e_eval.jsonl](../eval/dataset/e2e_eval.jsonl)~~ | 删除 | 端到端评测 | 由 `e2e_15.jsonl` + `spatial_30.jsonl` 取代 | **已删除（F5，2026-12-08）** |
+| M-055 | [eval/runner.py](../eval/runner.py) 中的 `retrieval/intent/e2e` 任务定义 | 改写 | 评测入口 | `python -m eval.runner --help` 与新任务名一致 | **已改写（F5，2026-12-08）** |
+| M-056 | [eval/MEASURED.md](../eval/MEASURED.md)、[docs/14-evaluation-report.md](../docs/14-evaluation-report.md) 的历史数字 | 改写 | 指标口径 | MEASURED 已重写为空间口径；`docs/14` 属电商文档，随 F6 删除 | **部分改写（F5，2026-12-08）** |
 | M-057 | [eval/metrics.py](../eval/metrics.py) | 保留（纯函数，与领域无关） | — | — | 保留 |
 
 ### 3.5 B5 — 文档、前端文案、快照
@@ -143,14 +143,14 @@ grep -rn "call_mcp_tool\|MCPToolProxy\|LOCAL_CATALOG" app/ tests/
 
 ## 6. 状态统计与更新
 
-| 批次 | 行数 | 待处理 | 已删除 | 保留（KEEP） |
-|:--|--:|--:|--:|--:|
-| B1 | 12 | 12 | 0 | 0 |
-| B2 | 13 | 9 | 3（M-029、M-030、M-031） | 1（M-028） |
-| B3 | 7 | 5 | 0 | 2（M-045、M-046） |
-| B4 | 8 | 7 | 0 | 1（M-057） |
-| B5 | 6 | 5 | 0 | 1（M-064） |
-| **合计** | **46** | **38** | **3** | **5** |
+| 批次 | 行数 | 待处理 | 已删除 | 已改写 | 保留（KEEP） |
+|:--|--:|--:|--:|--:|--:|
+| B1 | 12 | 12 | 0 | 0 | 0 |
+| B2 | 13 | 9 | 3（M-029、M-030、M-031） | 0 | 1（M-028） |
+| B3 | 7 | 5 | 0 | 0 | 2（M-045、M-046） |
+| B4 | 8 | 2（M-050、M-051） | 3（M-052、M-053、M-054） | 2（M-055、M-056） | 1（M-057） |
+| B5 | 6 | 5 | 0 | 0 | 1（M-064） |
+| **合计** | **46** | **33** | **6** | **2** | **5** |
 
 > 每次批次提交时更新本表；数字必须与表格行数一致，不接受"大约"。
 
@@ -161,3 +161,4 @@ grep -rn "call_mcp_tool\|MCPToolProxy\|LOCAL_CATALOG" app/ tests/
 | 2026-12-07 | v0.1 | 首次登记：46 项资产（B1 12 / B2 13 / B3 7 / B4 8 / B5 6），全部为提案状态，尚未执行任何删除 |
 | 2026-12-08 | v0.2 | T7 执行 B2 首批：删除假 MCP（M-029 `runtime.py`、M-030 `adapter.py`、M-031 `test_mcp.py`）及其在 `container.py` / `executor.py` / 工具描述 / `settings.mcp_remote_url` 中的引用；grep 残留仅剩 e2e 的负向断言。待处理 41→38 |
 | 2026-12-08 | v0.3 | F1 新增 `knowledge/urban_policy/`（3 份示例政策）作为政策语料；**B4 未执行**：39 篇电商语料仍在 `knowledge/*.md`，按原计划留到 F6 删除（语料目录隔离已避免索引污染） |
+| 2026-12-08 | v0.4 | F5 执行 B4 评测部分：删除三套电商评测集（M-052/053/054），重写 runner 与 MEASURED（M-055/056），新增四套空间数据集；B4 剩余 M-050/051（知识库与分类前缀）留给 F6。待处理 33 |

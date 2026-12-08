@@ -36,5 +36,14 @@ class BM25Index:
 
 
 def _index_text(chunk: PolicyChunk) -> str:
-    section = chunk.section or ""
-    return f"{section}\n{chunk.content}" if section and section != "body" else chunk.content
+    """Index title + section + body, repeating the headings to weight them.
+
+    Policy questions usually quote the heading ("补建义务", "认定条件"), while the
+    bodies of every document mention the same generic terms. Repeating headings
+    gives them the weight a human reader would give them.
+    """
+    parts = [chunk.doc_title, chunk.doc_title]
+    if chunk.section and chunk.section != "body":
+        parts.extend([chunk.section, chunk.section])
+    parts.append(chunk.content)
+    return "\n".join(parts)

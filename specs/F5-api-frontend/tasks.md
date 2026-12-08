@@ -1,7 +1,22 @@
 # F5 · 原子任务（API/SSE + 前端 + 评测）
 
-> 版本：v0.1（G3 待批）· 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
+> 版本：v1.0（G3 已批准；T0–T9 已实现）· 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
 > 规则：一次一个任务、一次提交；开工前确认前置；交付必须给"已实现/已验证/未验证"。
+
+## 执行状态（2026-12-08）
+
+| 任务 | 状态 | 证据 |
+|:--|:--|:--|
+| T0 后端依赖 | ✅ | `fastapi==0.115.14` + starlette 0.46.2；`app.main` 可导入；既有 186 项不回退 |
+| T1 schema/builder | ✅ | `test_response_builder.py`（6）+ `test_chat_schema.py`（3） |
+| T2 装配与 SSE | ✅ | `test_chat_api_routes.py`（2）+ `test_chat_service_structured.py`（4） |
+| T3 前端组件 | ✅ | 5 个组件；`StructuredSurfaces.test.tsx`（4） |
+| T4 前端状态 | ✅ | SSE `tool` 事件、进度条、结构化字段填充；`npm test` 7 passed |
+| T5 数据集替换 | ✅ | 4 套数据集 + `build_eval_sets.py --check`；旧三套已删除并登记 |
+| T6 runner/MEASURED | ✅ | routing 100% / retrieval 95·100·97.5% / spatial 100% / e2e 100% |
+| T7 端到端 | ✅ | 真实 API + Vite 代理实测：200、5 条证据、5 行地块（共 18） |
+| T8 台账 | ✅ | roadmap / migration-register / tech-stack / 本文 |
+| T9 回归 | ✅ | 后端 201 项通过；前端 7 项 + `npm run build` 通过 |
 
 ---
 

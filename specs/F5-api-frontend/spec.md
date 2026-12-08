@@ -1,6 +1,6 @@
 # F5 · 对外契约与前端展示（API/SSE + Web 工作台 + 评测替换）
 
-> 版本：v0.1（G3 待批）· 所属里程碑：M4 · 最后更新：2026-12-08
+> 版本：v1.0（G3 已批准；T0–T9 已实现）· 所属里程碑：M4 · 最后更新：2026-12-08
 > 上位文档：[mission.md](../../.sdd/mission.md)（S1–S6）、[tool-contract.md](../shared/tool-contract.md)、[error-codes.md](../shared/error-codes.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 下游文档：[plan.md](plan.md)、[tasks.md](tasks.md)
 
@@ -119,6 +119,8 @@
 4. 不重写前端框架；沿用现有 React + TS + Vite 工作台。
 
 ## 10. 待 Owner 裁定（G3）
+
+> **裁定结果（2026-12-08）**：Q1 批准（纯增量可选字段，不升 `/v2`）；Q2 批准（`spatial.rows` 上限 20）；Q3 批准（60/40/30/15）；Q4 批准（F5 内删除旧电商评测集）。
 
 | ID | 问题 | 建议 |
 |:--|:--|:--|

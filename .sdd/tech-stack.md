@@ -171,7 +171,7 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 | `spatial_metrics` MCP 服务 + 只读 SQLite | 是（契约 2.0.0） | 是（`query_spatial_metrics`） | 是（AC-1…AC-9 集成测试） |
 | 混合检索栈 | 是（现有） | 是（`mosaa_core`：BM25 + 向量 + RRF + 精排；旧 `app/retrieval` 冻结） | 是（25 项内核单测） |
 | Plan-Execute-Reflect 循环 | 是（F4 spec） | 是（能力路由 + 规则规划器 + Reflector） | 是（10 项端到端 + 22 项单元） |
-| 前端契约扩展 | 否 | 否 | 否 |
+| 前端契约扩展（证据/地块/轨迹/拒答/降级） | 是（F5 spec） | 是（5 个组件 + SSE tool 事件） | 是（7 项 vitest + `npm run build` + 浏览器实测） |
 | 电商资产退役 | 是（migration-register） | 部分（假 MCP 已删，38 项待处理） | 部分（T7 grep 校验） |
 
 ## 11. 明确不适用的技术项及理由
