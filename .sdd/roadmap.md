@@ -22,7 +22,7 @@
 | **M1** | MCP 基建与样例数据 | `mosaa_contracts/`、MCP 客户端、MCP 服务骨架、政策/地块样例数据、数据库构建脚本 | 契约测试通过；`app` 能通过 stdio 调用一个 hello 工具；样例库可由脚本重建 | G2（共享契约） | **已完成（2026-12-07）**：39 项测试通过（契约 32 + stdio 往返 7）；`mcp` 1.27.2 已锁；两个服务 `health` 可被客户端调用 |
 | **M2** | 两个领域工具 | `search_urban_policy`、`query_spatial_metrics`；TM-1 清除（检索内核抽到 `mosaa_core/`） | 两个工具可被 MCP 客户端调用并返回契约化结果；只读连接验证写入被拒 | F1/F2 逐任务批准 | **已完成（2026-12-08）**：F2 + F1 全部落地，TM-1 关闭；127 项可运行测试通过 |
 | **M3** | 编排闭环 | Router 语义替换、Plan-Execute-Reflect 循环、反思拒答 | S2/S3/S4 在离线模式可跑通；反思在 `max_reflection_rounds` 内终止 | F4 批准 | **已完成（2026-12-08）**：能力路由 + 规则规划器 + Reflector 三成因；186 项测试通过 |
-| **M4** | 对外契约与验收 | API/SSE 字段扩展、前端展示、评测集替换、S1–S6 e2e | 六条行为判据全部有用例；CI 绿 | F5 批准 | [待建] |
+| **M4** | 对外契约与验收 | API/SSE 字段扩展、前端展示、评测集替换、S1–S6 e2e | 六条行为判据全部有用例；CI 绿 | F5 批准 | 进行中：F5 规范三件套已出（G3 待批，2026-12-08） |
 | **M5** | 退役与收口 | 电商资产分批删除完成、残留扫描、最终验收报告 | `migration-register` 全部 closed；残留扫描白名单之外为零 | F6 批准 + 终验 | [待建] |
 
 ## 3. M0 详情（本轮）
@@ -148,3 +148,4 @@ M0(.sdd) ──► M1(contracts + MCP 骨架 + 样例数据)
 | 2026-12-08 | v1.7 | F1 完成（T0–T8）：工具契约 1.2.0（`degraded`）、`mosaa_core` 内核（解析/切分/BM25/向量/RRF/精排/索引）、`search_urban_policy` 工具、语料目录 `knowledge/urban_policy`、注册表验证；**TM-1 关闭**；127 项测试通过。M2 结束 |
 | 2026-12-08 | v1.8 | M3 启动：F4 规范三件套出稿（G3 待批）。核心设计：能力路由（policy/metrics/both）+ 离线规则规划器（无需 LLM 选工具）+ Reflector 三成因（空/不支撑/越界）分派错误码；新增 `EVIDENCE_INSUFFICIENT`/`EVIDENCE_UNSUPPORTED`；反思轮次 ≤2、工具调用 ≤6、参数必须变化 |
 | 2026-12-08 | v1.9 | F4 完成（T0–T9）：能力路由、规则规划器、Reflector、拒答分层、图重构、错误码表；186 项测试通过；新增 R11（开发环境版本高于锁文件） |
+| 2026-12-08 | v2.0 | M4 启动：F5 规范三件套出稿（G3 待批）。API/SSE 结构化字段（evidences/spatial/reflection/tools/degraded/index_version）、前端五块展示、四套空间评测数据集（60/40/30/15）替换电商集；明确前端工具链缺失时的"未验证"处理 |
