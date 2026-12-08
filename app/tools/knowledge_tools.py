@@ -37,7 +37,7 @@ class SearchKnowledgeTool(Tool):
     description = (
         "检索 FAQ / 退换货 / 配送等政策文档片段，用于规则类问题，不查真实订单或库存。"
         "何时用：怎么退、时效、偏远是否包邮、7天无理由是否含定制等政策，不依赖具体订单数据。"
-        "何时不用：查真实订单/物流/库存/退款单；券码与叠用优先 get_coupon；有 sku 的保修摘要优先 get_warranty；客服营业时间优先 mcp_store_hours；仓库截单优先 mcp_warehouse_cutoff。"
+        "何时不用：查真实订单/物流/库存/退款单；券码与叠用优先 get_coupon；有 sku 的保修摘要优先 get_warranty；地块面积/绿地率/容积率用 query_spatial_metrics。"
         "优先：结构化券规则 → get_coupon；有 sku 的保修 → get_warranty；其余政策 → 本工具。"
         "参数 query：1–200 字检索问句，如「7天无理由退货是否含定制」，不要填 ORD1001。"
         "返回 chunks[{chunk_id, title, content}]，content 已截断，只作政策依据，不能当成某笔订单的事实。"

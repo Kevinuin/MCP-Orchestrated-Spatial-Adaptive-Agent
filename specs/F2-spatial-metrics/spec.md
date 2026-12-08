@@ -1,6 +1,6 @@
 # F2 · 空间指标查询（query_spatial_metrics）业务规范
 
-> 版本：v0.1（G3 待批）· 所属里程碑：M2 · 最后更新：2026-12-07
+> 版本：v1.0（G3 已批准；T0–T8 已实现）· 所属里程碑：M2 · 最后更新：2026-12-08
 > 上位文档：[mission.md](../../.sdd/mission.md)（S2/S3/S5）、[spatial-data-contract.md](../shared/spatial-data-contract.md)、[tool-contract.md](../shared/tool-contract.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 下游文档：[plan.md](plan.md)、[tasks.md](tasks.md)
 

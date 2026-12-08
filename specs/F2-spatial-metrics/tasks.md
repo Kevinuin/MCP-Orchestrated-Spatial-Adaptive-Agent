@@ -1,7 +1,21 @@
 # F2 · 原子任务（query_spatial_metrics）
 
-> 版本：v0.1（G3 待批）· 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
+> 版本：v1.0（G3 已批准；T0–T8 已实现）· 最后更新：2026-12-08 · 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
 > 规则：一次只做一项；每项开工前确认前置完成、改动范围不越界；交付必须给"已实现/已验证/未验证"三段。
+
+## 执行状态（2026-12-08）
+
+| 任务 | 状态 | 证据 |
+|:--|:--|:--|
+| T0 契约 2.0.0 | ✅ 完成 | commit `e23f9bb`；19 份 Schema 同步 |
+| T1 fixture/builder | ✅ 完成 | commit `ba6a786`；AC-2 六地块实测 |
+| T2 MCP 工具实现 | ✅ 完成 | `query.py` / `repository.py` / `server.py` 注册 `query_spatial_metrics` |
+| T3 查询计划单测 | ✅ 完成 | `tests/unit/test_spatial_query_plan.py`（11 项） |
+| T4 工具级集成 | ✅ 完成 | `tests/integration/test_spatial_metrics_tool.py`（AC-1…AC-7、AC-9） |
+| T5 客户端 envelope | ✅ 完成 | `decode_tool_payload` + `tests/unit/test_mcp_payload.py` |
+| T6 app 接入 | ✅ 完成 | `app/mcp/tools.py` + container 装配 + 注册表集成测试 |
+| T7 删除假 MCP | ✅ 完成 | `runtime.py` / `adapter.py` / `test_mcp.py` 已删；grep 无残留 |
+| T8 回归与台账 | ✅ 完成 | 87 项测试通过；本文与 roadmap / migration-register 已更新 |
 
 ---
 

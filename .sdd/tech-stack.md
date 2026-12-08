@@ -165,14 +165,14 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 
 | 能力 | 规则已定义 | 实现已完成 | 验证已通过 |
 |:--|:--:|:--:|:--:|
-| 三层进程边界 | 是（本文 §3） | 否 | 否 |
-| MCP 客户端（stdio、schema、超时、审计） | 否（待 `specs/shared/tool-contract.md`） | 否 | 否 |
-| `urban_policy` MCP 服务 | 否 | 否 | 否 |
-| `spatial_metrics` MCP 服务 + 只读 SQLite | 否 | 否 | 否 |
-| 混合检索栈 | 是（现有） | 是（现有） | 是（现有测试，本轮未复跑） |
+| 三层进程边界 | 是（本文 §3） | 是（两个独立服务 + stdio 客户端） | 是（7 项 stdio 往返测试） |
+| MCP 客户端（stdio、schema、超时、审计） | 是（tool-contract §2/§5/§6.1） | 是（`app/mcp/client.py`） | 是（客户端测试 + 集成测试） |
+| `urban_policy` MCP 服务 | 是（契约） | 部分（仅 `health`；`search_urban_policy` 属 F1） | 部分（health 往返） |
+| `spatial_metrics` MCP 服务 + 只读 SQLite | 是（契约 2.0.0） | 是（`query_spatial_metrics`） | 是（AC-1…AC-9 集成测试） |
+| 混合检索栈 | 是（现有） | 是（现有） | 否（本轮未复跑） |
 | Plan-Execute-Reflect 循环 | 否（待 F4 spec） | 否 | 否 |
 | 前端契约扩展 | 否 | 否 | 否 |
-| 电商资产退役 | 是（migration-register） | 否 | 否 |
+| 电商资产退役 | 是（migration-register） | 部分（假 MCP 已删，38 项待处理） | 部分（T7 grep 校验） |
 
 ## 11. 明确不适用的技术项及理由
 

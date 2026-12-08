@@ -148,6 +148,8 @@
 
 理由：只有服务端知道业务错误码；只有客户端知道传输发生了什么。客户端收到 envelope 后必须校验 `meta.source` 与配置一致，不一致即 `MCP_SCHEMA_MISMATCH`。
 
+实现状态（2026-12-08）：两个服务的 `health` 与 `query_spatial_metrics` 均已返回 envelope；客户端 `decode_tool_payload` 负责校验与来源核对，测试覆盖合法 envelope、错误 envelope、来源不符、裸 data 兼容四种情形。
+
 ## 7. 错误码
 
 ### 7.1 工具错误码（`error.code`）

@@ -78,5 +78,6 @@ def test_admin_tools_open_in_testing() -> None:
         body = response.json()
         assert body["count"] >= 15
         assert "get_order" in body["tools"]
-        assert "mcp_store_hours" in body["tools"]
-        assert "mcp_warehouse_cutoff" in body["tools"]
+        # F2 T7 retired the in-process fake MCP tools; they must not come back.
+        assert "mcp_store_hours" not in body["tools"]
+        assert "mcp_warehouse_cutoff" not in body["tools"]

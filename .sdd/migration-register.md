@@ -59,9 +59,9 @@
 | M-026 | [app/tools/factory.py](../app/tools/factory.py) 的电商工具注册清单 | 改写 | 装配 | 启动后 `tools/list` 只含新工具 | 待处理 |
 | M-027 | [app/skills/definitions/](../app/skills/definitions/) 4 份技能 JSON（order_cancellation / order_tracking / return_handling / product_recommend） | 删除（或改写为空间分析技能） | planner 的 skill 白名单 | `match_skill` 单测重写 | 待处理 |
 | M-028 | [app/skills/loader.py](../app/skills/loader.py) | 保留（加载机制通用） | — | — | 保留 |
-| M-029 | [app/mcp/runtime.py](../app/mcp/runtime.py)（`LOCAL_CATALOG` 硬编码 + 裸 HTTP POST） | 删除 | 假 MCP 全部行为 | 新 MCP 客户端接管；`call_mcp_tool` 不再被引用 | 待处理 |
-| M-030 | [app/mcp/adapter.py](../app/mcp/adapter.py)（`MCPToolProxy` + `_GenericArgs` 万能参数） | 删除 | 工具 schema 退化问题 | 契约测试要求每个工具独立输入模型 | 待处理 |
-| M-031 | [tests/unit/test_mcp.py](../tests/unit/test_mcp.py) | 重写 | 假 MCP 断言 | 新测试针对真实客户端 + 假服务端 | 待处理 |
+| M-029 | ~~[app/mcp/runtime.py](../app/mcp/runtime.py)~~（`LOCAL_CATALOG` 硬编码 + 裸 HTTP POST） | 删除 | 假 MCP 全部行为；同时移除 `settings.mcp_remote_url` 与 `.env.example` 对应项 | 新 MCP 客户端接管；`call_mcp_tool` 不再被引用 | **已删除（T7，2026-12-08）** |
+| M-030 | ~~[app/mcp/adapter.py](../app/mcp/adapter.py)~~（`MCPToolProxy` + `_GenericArgs` 万能参数） | 删除 | 工具 schema 退化问题；由 `app/mcp/tools.py` 的显式 `input_model` 替代 | 契约测试要求每个工具独立输入模型 | **已删除（T7，2026-12-08）** |
+| M-031 | ~~[tests/unit/test_mcp.py](../tests/unit/test_mcp.py)~~ | 重写 | 假 MCP 断言 | 由 `test_mcp_client.py` / `test_mcp_payload.py` / `test_mcp_tool_adapter.py` 替代 | **已删除（T7，2026-12-08）** |
 | M-032 | [tests/unit/test_tools_and_parser.py](../tests/unit/test_tools_and_parser.py)、[test_skills.py](../tests/unit/test_skills.py)、[test_tool_registry.py](../tests/unit/test_tool_registry.py) | 重写 | 工具/技能断言 | 重写后随 B2 提交通过 | 待处理 |
 
 ### 3.3 B3 — 数据模型与种子
@@ -143,14 +143,14 @@ grep -rn "call_mcp_tool\|MCPToolProxy\|LOCAL_CATALOG" app/ tests/
 
 ## 6. 状态统计与更新
 
-| 批次 | 行数 | 待处理 | 进行中 | 保留（KEEP） |
+| 批次 | 行数 | 待处理 | 已删除 | 保留（KEEP） |
 |:--|--:|--:|--:|--:|
 | B1 | 12 | 12 | 0 | 0 |
-| B2 | 13 | 12 | 0 | 1（M-028） |
+| B2 | 13 | 9 | 3（M-029、M-030、M-031） | 1（M-028） |
 | B3 | 7 | 5 | 0 | 2（M-045、M-046） |
 | B4 | 8 | 7 | 0 | 1（M-057） |
 | B5 | 6 | 5 | 0 | 1（M-064） |
-| **合计** | **46** | **41** | **0** | **5** |
+| **合计** | **46** | **38** | **3** | **5** |
 
 > 每次批次提交时更新本表；数字必须与表格行数一致，不接受"大约"。
 
@@ -159,3 +159,4 @@ grep -rn "call_mcp_tool\|MCPToolProxy\|LOCAL_CATALOG" app/ tests/
 | 日期 | 版本 | 变更 |
 |:--|:--|:--|
 | 2026-12-07 | v0.1 | 首次登记：46 项资产（B1 12 / B2 13 / B3 7 / B4 8 / B5 6），全部为提案状态，尚未执行任何删除 |
+| 2026-12-08 | v0.2 | T7 执行 B2 首批：删除假 MCP（M-029 `runtime.py`、M-030 `adapter.py`、M-031 `test_mcp.py`）及其在 `container.py` / `executor.py` / 工具描述 / `settings.mcp_remote_url` 中的引用；grep 残留仅剩 e2e 的负向断言。待处理 41→38 |

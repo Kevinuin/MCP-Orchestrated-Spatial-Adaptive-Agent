@@ -34,8 +34,6 @@ READ_FALLBACKS: dict[str, list[str]] = {
     "get_warranty": ["search_knowledge"],
     "get_refund_status": ["search_knowledge"],
     "check_inventory": ["search_products", "search_knowledge"],
-    "mcp_store_hours": ["search_knowledge"],
-    "mcp_warehouse_cutoff": ["search_knowledge"],
 }
 
 

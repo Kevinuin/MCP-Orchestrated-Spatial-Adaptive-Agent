@@ -76,7 +76,6 @@ class Settings(BaseSettings):
     unstructured_ocr_languages: str = "chi_sim+eng"
     unstructured_force: bool = False
     mcp_enabled: bool = True
-    mcp_remote_url: str = ""
 
     @property
     def llm_configured(self) -> bool:
