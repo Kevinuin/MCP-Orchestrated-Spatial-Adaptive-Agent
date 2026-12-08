@@ -1,70 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" role="img" aria-labelledby="title desc">
   <title id="title">MOSAA architecture</title>
-  <desc id="desc">React workbench calls FastAPI, which runs a LangGraph plan-execute-reflect loop. The graph calls two MCP servers over stdio: urban_policy and spatial_metrics. Shared contracts and the retrieval kernel sit underneath.</desc>
-  <rect width="1000" height="540" fill="#0f172a"/>
-  <style>
-    text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #e2e8f0; }
-    .box { fill: #111c33; stroke: #334155; stroke-width: 1.5; rx: 12; }
-    .accent { stroke: #38bdf8; }
-    .mcp { stroke: #a78bfa; }
-    .title { font-size: 22px; font-weight: 700; fill: #f8fafc; }
-    .label { font-size: 15px; font-weight: 600; }
-    .small { font-size: 12px; fill: #94a3b8; }
-    .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
-  </style>
+  <desc id="desc">React workbench calls FastAPI, which runs a LangGraph plan-execute-reflect loop. The graph fans out over stdio to two MCP servers: spatial_metrics and urban_policy. urban_policy uses the mosaa_core retrieval kernel. A shared contract band underpins the API, graph and servers.</desc>
+
+  <rect width="1000" height="570" fill="#0f172a"/>
+
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
     </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #e2e8f0; }
+      .box { fill: #111c33; stroke: #334155; stroke-width: 1.5; }
+      .accent { stroke: #38bdf8; }
+      .mcp { stroke: #a78bfa; }
+      .title { font-size: 22px; font-weight: 700; fill: #f8fafc; }
+      .label { font-size: 15px; font-weight: 600; }
+      .small { font-size: 12px; fill: #94a3b8; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .bus { stroke: #64748b; stroke-width: 2; fill: none; }
+      .link { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 5 5; fill: none; }
+      .divider { stroke: #334155; stroke-width: 1; }
+    </style>
   </defs>
 
-  <text x="40" y="46" class="title">MOSAA · MCP-Orchestrated Spatial Adaptive Agent</text>
-  <text x="40" y="70" class="small">Two real MCP servers over stdio · LangGraph plan-execute-reflect · evidence and dataset versions all the way to the UI</text>
+  <text x="40" y="38" class="title">MOSAA · MCP-Orchestrated Spatial Adaptive Agent</text>
+  <text x="40" y="58" class="small">Two MCP servers over stdio · LangGraph plan-execute-reflect · evidence and dataset versions carried to the UI</text>
 
-  <rect x="40" y="100" width="220" height="96" class="box accent"/>
-  <text x="60" y="132" class="label">React workbench</text>
-  <text x="60" y="154" class="small">chat · SSE: node/tool/answer</text>
-  <text x="60" y="174" class="small">evidence cards · plot table</text>
+  <!-- Row 1: UI -> API -> Graph -->
+  <rect x="40" y="90" width="220" height="90" rx="12" class="box accent"/>
+  <text x="60" y="120" class="label">React workbench</text>
+  <text x="60" y="142" class="small">chat · SSE node / tool / answer</text>
+  <text x="60" y="162" class="small">evidence cards · plot table</text>
 
-  <rect x="330" y="100" width="250" height="96" class="box accent"/>
-  <text x="350" y="132" class="label">FastAPI</text>
-  <text x="350" y="154" class="small">/api/v1/chat · /chat/stream</text>
-  <text x="350" y="174" class="small">sessions · idempotency · limits</text>
+  <rect x="320" y="90" width="230" height="90" rx="12" class="box accent"/>
+  <text x="340" y="120" class="label">FastAPI</text>
+  <text x="340" y="142" class="small">/api/v1/chat · /chat/stream</text>
+  <text x="340" y="162" class="small">sessions · idempotency · limits</text>
 
-  <rect x="650" y="86" width="310" height="250" class="box"/>
-  <text x="672" y="118" class="label">LangGraph state machine</text>
-  <text x="672" y="146" class="small">guardrail → intent → route_capabilities</text>
-  <text x="672" y="168" class="small">plan_tasks → execute_tools → reflect</text>
-  <text x="672" y="190" class="small">   ├ sufficient → generate → faithfulness</text>
-  <text x="672" y="212" class="small">   ├ empty / unsupported → retry / replan (≤2)</text>
-  <text x="672" y="234" class="small">   └ out_of_scope / unavailable → refuse</text>
-  <text x="672" y="266" class="small">Reflection decides: sufficient · empty</text>
-  <text x="672" y="286" class="small">unsupported · out_of_scope · unavailable</text>
-  <text x="672" y="316" class="small">Error codes: EVIDENCE_* · QUERY_OUT_OF_SCOPE</text>
+  <rect x="620" y="60" width="340" height="200" rx="12" class="box"/>
+  <text x="642" y="90" class="label">LangGraph state machine</text>
+  <text x="642" y="116" class="small">guardrail → intent → route_capabilities</text>
+  <text x="642" y="138" class="small">plan_tasks → execute_tools → reflect</text>
+  <text x="642" y="160" class="small">  ├ sufficient → generate → faithfulness</text>
+  <text x="642" y="182" class="small">  ├ empty / unsupported → retry / replan (≤2)</text>
+  <text x="642" y="204" class="small">  └ out_of_scope / unavailable → refuse</text>
+  <text x="642" y="236" class="small">reflection: sufficient · empty · unsupported</text>
 
-  <rect x="330" y="300" width="250" height="100" class="box mcp"/>
-  <text x="350" y="332" class="label">MCP server · urban_policy</text>
-  <text x="350" y="354" class="small">search_urban_policy</text>
-  <text x="350" y="374" class="small">BM25 → vector → rerank (degrades)</text>
+  <line x1="260" y1="135" x2="314" y2="135" class="arrow"/>
+  <line x1="550" y1="135" x2="614" y2="135" class="arrow"/>
 
-  <rect x="40" y="300" width="220" height="100" class="box mcp"/>
-  <text x="60" y="332" class="label">MCP server · spatial_metrics</text>
-  <text x="60" y="354" class="small">query_spatial_metrics</text>
-  <text x="60" y="374" class="small">read-only SQLite · whitelisted SQL</text>
+  <!-- Fan-out bus from the graph to the two MCP servers -->
+  <path d="M620 260 V300 H180" class="bus"/>
+  <path d="M180 300 V314" class="arrow"/>
+  <path d="M490 300 V314" class="arrow"/>
+  <text x="250" y="294" class="small">MCP stdio · JSON-RPC</text>
 
-  <rect x="40" y="440" width="540" height="70" class="box"/>
-  <text x="60" y="468" class="label">Shared contracts</text>
-  <text x="60" y="490" class="small">Pydantic + exported JSON Schema + drift check: spatial 2.0.0 · tool 1.2.0 · error codes</text>
+  <!-- Row 2: MCP servers + retrieval kernel -->
+  <rect x="40" y="320" width="280" height="90" rx="12" class="box mcp"/>
+  <text x="60" y="350" class="label">MCP server · spatial_metrics</text>
+  <text x="60" y="372" class="small">query_spatial_metrics</text>
+  <text x="60" y="392" class="small">read-only SQLite · whitelisted SQL</text>
 
-  <rect x="620" y="440" width="340" height="70" class="box"/>
-  <text x="640" y="468" class="label">Retrieval kernel · mosaa_core</text>
-  <text x="640" y="490" class="small">front matter · chunking 500/60 · BM25 · vectors · RRF · rerank</text>
+  <rect x="340" y="320" width="300" height="90" rx="12" class="box mcp"/>
+  <text x="360" y="350" class="label">MCP server · urban_policy</text>
+  <text x="360" y="372" class="small">search_urban_policy</text>
+  <text x="360" y="392" class="small">BM25 → vector → rerank (degrades)</text>
 
-  <line x1="260" y1="148" x2="326" y2="148" class="arrow"/>
-  <line x1="580" y1="148" x2="646" y2="148" class="arrow"/>
-  <line x1="650" y1="200" x2="584" y2="330" class="arrow"/>
-  <line x1="650" y1="260" x2="264" y2="330" class="arrow"/>
-  <line x1="650" y1="420" x2="650" y2="436" class="arrow"/>
-  <line x1="580" y1="470" x2="470" y2="470" class="arrow" transform="rotate(0)"/>
-  <text x="300" y="470" class="small">contracts are the only shared vocabulary</text>
+  <rect x="660" y="320" width="300" height="90" rx="12" class="box"/>
+  <text x="680" y="350" class="label">Retrieval kernel · mosaa_core</text>
+  <text x="680" y="372" class="small">front matter · chunk 500/60 · BM25</text>
+  <text x="680" y="392" class="small">vectors · RRF · rerank · index_version</text>
+
+  <line x1="640" y1="365" x2="654" y2="365" class="arrow"/>
+
+  <!-- Shared contracts + evaluation band -->
+  <rect x="40" y="460" width="920" height="72" rx="12" class="box"/>
+  <line x1="640" y1="472" x2="640" y2="520" class="divider"/>
+  <text x="60" y="488" class="label">Shared contracts · mosaa_contracts</text>
+  <text x="60" y="510" class="small">spatial 2.0.0 · tool 1.2.0 · error codes · exported JSON Schema + drift check</text>
+  <text x="660" y="488" class="label">Evaluation · eval/</text>
+  <text x="660" y="510" class="small">routing 60 · retrieval 40 · spatial 30 · e2e 15</text>
+
+  <line x1="180" y1="410" x2="180" y2="454" class="link"/>
+  <line x1="490" y1="410" x2="490" y2="454" class="link"/>
+
+  <text x="40" y="552" class="small">solid arrows: calls / data flow · dashed lines: consumes the shared contract · servers run as separate stdio processes</text>
 </svg>
