@@ -70,6 +70,12 @@
           "default": null,
           "title": "Dataset Version"
         },
+        "degraded": {
+          "default": false,
+          "description": "True when the tool answered with reduced capability, e.g. BM25-only retrieval because no embedding model is installed. Score kinds are only comparable within the same run when this is false.",
+          "title": "Degraded",
+          "type": "boolean"
+        },
         "index_version": {
           "anyOf": [
             {

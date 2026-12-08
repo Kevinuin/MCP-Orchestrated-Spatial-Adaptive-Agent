@@ -55,6 +55,7 @@ def ok_outcome(
     index_version: str | None = None,
     dataset_version: str | None = None,
     truncated: bool = False,
+    degraded: bool = False,
 ) -> dict[str, Any]:
     """Build the JSON payload of a successful tool call."""
     outcome = ToolOutcome(
@@ -67,6 +68,7 @@ def ok_outcome(
             index_version=index_version,
             dataset_version=dataset_version,
             truncated=truncated,
+            degraded=degraded,
         ),
     )
     return outcome.model_dump(mode="json")

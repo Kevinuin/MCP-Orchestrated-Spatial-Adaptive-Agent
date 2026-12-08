@@ -16,6 +16,7 @@ from app.tools.registry import ToolRegistry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_SCRIPT = REPO_ROOT / "scripts" / "build_spatial_db.py"
+FIXTURE_CORPUS = REPO_ROOT / "data" / "fixtures" / "urban_policy"
 TRACE = "trace-registry-1"
 
 
@@ -61,6 +62,57 @@ async def test_registry_can_run_mcp_tool(tmp_path: Path, capsys) -> None:
     assert result.success is True
     assert result.output["matched_count"] == 1
     assert result.output["rows"][0]["plot_id"] == "PLOT-0007"
+
+
+@pytest.mark.mcp
+async def test_registry_can_run_policy_tool() -> None:
+    """F1 T6: the policy tool is just another Tool from the planner's perspective."""
+    env = {**os.environ, "MOSAA_POLICY_DIR": str(FIXTURE_CORPUS)}
+    config = MCPServerConfig(
+        name="urban_policy",
+        command=sys.executable,
+        args=("-m", "mcp_servers.urban_policy"),
+        cwd=REPO_ROOT,
+        timeout_s=30.0,
+        tool_allowlist=frozenset({"search_urban_policy"}),
+        env=env,
+    )
+    registry = ToolRegistry()
+    async with MCPClient(config) as client:
+        for adapter in build_adapters(client):
+            registry.register(adapter)
+
+        assert "search_urban_policy" in registry.names()
+        tool = registry.get("search_urban_policy")
+        result = await tool.run(
+            {"query": "绿地率不足的补建义务", "top_k": 3},
+            ToolContext(user_id="u", session_id="s", trace_id=TRACE),
+        )
+
+    assert result.success is True
+    evidences = result.output["evidences"]
+    assert evidences
+    assert evidences[0]["policy_id"] == "urban_green_space_2026"
+
+
+@pytest.mark.mcp
+async def test_policy_tool_schema_exposes_filters() -> None:
+    env = {**os.environ, "MOSAA_POLICY_DIR": str(FIXTURE_CORPUS)}
+    config = MCPServerConfig(
+        name="urban_policy",
+        command=sys.executable,
+        args=("-m", "mcp_servers.urban_policy"),
+        cwd=REPO_ROOT,
+        timeout_s=30.0,
+        tool_allowlist=frozenset({"search_urban_policy"}),
+        env=env,
+    )
+    async with MCPClient(config) as client:
+        adapters = build_adapters(client)
+
+    schema = str(adapters[0].openai_schema())
+    for field in ("query", "top_k", "filters", "jurisdiction", "doc_type", "min_score"):
+        assert field in schema
 
 
 @pytest.mark.mcp

@@ -263,6 +263,19 @@ def test_m1_only_enables_rerank_scores() -> None:
     PolicyEvidence.model_validate(_evidence(score_kind="rerank"))
 
 
+def test_degraded_flag_defaults_false_and_round_trips() -> None:
+    """C3: reduced capability must be expressible without breaking old payloads."""
+    meta = ToolOutcomeMeta.model_validate(_meta())
+    assert meta.degraded is False
+
+    degraded = ToolOutcomeMeta.model_validate(_meta(degraded=True))
+    assert degraded.degraded is True
+
+    envelope = ToolOutcome(ok=True, data={"evidences": []}, meta=degraded).model_dump(mode="json")
+    assert envelope["meta"]["degraded"] is True
+    assert ToolOutcome.model_validate(envelope).meta.degraded is True
+
+
 def test_policy_filters_doc_type() -> None:
     PolicyFilters.model_validate({"doc_type": ["plan", "regulation"]})
     with pytest.raises(ValidationError):

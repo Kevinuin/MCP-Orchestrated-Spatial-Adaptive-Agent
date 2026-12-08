@@ -46,9 +46,10 @@ def _load_build_script():
 async def test_urban_policy_health_roundtrip() -> None:
     async with MCPClient(_urban_config()) as client:
         names = [tool.name for tool in client.tools]
-        assert names == ["health"]
+        # F1 added search_urban_policy next to health; discovery lists both.
+        assert {"health", "search_urban_policy"} <= set(names)
 
-        descriptor = client.tools[0]
+        descriptor = next(tool for tool in client.tools if tool.name == "health")
         # The discovered descriptor must satisfy the shared contract, not just "exist".
         assert ToolDescriptor.model_validate(descriptor.model_dump()).risk is Risk.READ
         assert descriptor.idempotent is True
@@ -66,7 +67,8 @@ async def test_urban_policy_health_roundtrip() -> None:
         assert data["status"] == "ready"
         assert data["contract_version"] == CONTRACT_VERSION
         assert data["policy_docs"] == 3
-        assert data["index_version"] is None  # F1 has not built an index yet
+        # F1 builds a real index at startup, so the version is content-addressed.
+        assert data["index_version"].startswith("policy-")
 
 
 @pytest.mark.mcp
