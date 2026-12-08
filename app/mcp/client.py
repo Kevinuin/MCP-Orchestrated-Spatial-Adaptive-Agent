@@ -27,6 +27,7 @@ from typing import Any, Literal
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from pydantic import ValidationError
 
 from mosaa_contracts.errors import spec_for
 from mosaa_contracts.tool import (
@@ -49,6 +50,10 @@ MAX_DESCRIPTION = 2000
 
 class MCPClientConnectError(RuntimeError):
     """Raised when a server cannot be started or cannot finish the handshake."""
+
+
+class PayloadError(ValueError):
+    """Server payload is not a valid ``ToolOutcome`` (shape or provenance)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +153,10 @@ class MCPClient:
         self._stack = None
         self._session = None
         self._tools.clear()
+
+    async def aclose(self) -> None:
+        """Close the session without using ``async with`` (container shutdown)."""
+        await self.__aexit__(None, None, None)
 
     def _stdio(self):
         return stdio_client(
@@ -249,13 +258,16 @@ class MCPClient:
             )
 
         if getattr(result, "isError", False):
-            return self._failure(
-                ToolErrorCode.INTERNAL_TOOL_ERROR,
-                _first_text(result) or f"{self._config.name}.{name} reported an error",
-                started,
-                trace_id=trace_id,
-                tool=name,
+            text = _first_text(result) or f"{self._config.name}.{name} reported an error"
+            # Argument validation happens inside the SDK before the tool body runs,
+            # so the only signal is the error text. Contract: bad arguments are a
+            # client error, not an internal failure (tool-contract §7.1).
+            code = (
+                ToolErrorCode.INVALID_TOOL_ARGUMENTS
+                if _looks_like_argument_error(text)
+                else ToolErrorCode.INTERNAL_TOOL_ERROR
             )
+            return self._failure(code, text, started, trace_id=trace_id, tool=name)
 
         try:
             payload = _extract_payload(result)
@@ -269,23 +281,22 @@ class MCPClient:
             )
 
         latency_ms = _elapsed_ms(started)
-        outcome = ToolOutcome(
-            ok=True,
-            data=payload,
-            meta=ToolOutcomeMeta(
-                latency_ms=latency_ms,
-                source=self._config.name,
-                schema_version=CONTRACT_VERSION,
-                index_version=_opt_str(payload.get("index_version")),
-                dataset_version=_opt_str(payload.get("dataset_version")),
-                truncated=bool(payload.get("truncated", False)),
-            ),
-        )
+        try:
+            outcome = decode_tool_payload(payload, source=self._config.name, latency_ms=latency_ms)
+        except PayloadError as exc:
+            return self._failure(
+                ToolErrorCode.MCP_SCHEMA_MISMATCH,
+                f"{self._config.name}.{name} returned an invalid outcome: {exc}",
+                started,
+                trace_id=trace_id,
+                tool=name,
+            )
         logger.info(
-            "mcp_tool_call server=%s tool=%s trace_id=%s status=ok latency_ms=%.2f args_hash=%s",
+            "mcp_tool_call server=%s tool=%s trace_id=%s status=%s latency_ms=%.2f args_hash=%s",
             self._config.name,
             name,
             trace_id,
+            "ok" if outcome.ok else "tool_error",
             latency_ms,
             _args_hash(arguments),
         )
@@ -367,3 +378,59 @@ def _extract_payload(result: Any) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ValueError("content JSON is not an object")
     return parsed
+
+
+ENVELOPE_KEYS = frozenset({"ok", "meta"})
+
+_ARGUMENT_ERROR_MARKERS = (
+    "validation error",
+    "arguments validation failed",
+    "input should be",
+    "extra inputs are not permitted",
+    "field required",
+)
+
+
+def _looks_like_argument_error(text: str) -> bool:
+    lowered = text.lower()
+    return any(marker in lowered for marker in _ARGUMENT_ERROR_MARKERS)
+
+
+def decode_tool_payload(
+    payload: dict[str, Any],
+    *,
+    source: SourceName,
+    latency_ms: float,
+) -> ToolOutcome:
+    """Turn a server payload into ``ToolOutcome``.
+
+    Two shapes are accepted:
+
+    * a full ``ToolOutcome`` envelope (current servers, tool-contract §6.1) -
+      validated and provenance-checked;
+    * bare data from a server that has not been upgraded yet - wrapped as a
+      successful outcome so rollout does not require a flag day.
+    """
+    if ENVELOPE_KEYS <= payload.keys():
+        try:
+            outcome = ToolOutcome.model_validate(payload)
+        except ValidationError as exc:
+            raise PayloadError(f"outcome validation failed: {exc.errors()[:2]}") from exc
+        if outcome.meta.source != source:
+            raise PayloadError(
+                f"outcome claims source {outcome.meta.source!r} but the server is {source!r}"
+            )
+        return outcome
+
+    return ToolOutcome(
+        ok=True,
+        data=payload,
+        meta=ToolOutcomeMeta(
+            latency_ms=latency_ms,
+            source=source,
+            schema_version=CONTRACT_VERSION,
+            index_version=_opt_str(payload.get("index_version")),
+            dataset_version=_opt_str(payload.get("dataset_version")),
+            truncated=bool(payload.get("truncated", False)),
+        ),
+    )

@@ -1,24 +1,42 @@
-"""``spatial_metrics`` MCP server (M1 skeleton: health only).
+"""``spatial_metrics`` MCP server: health + ``query_spatial_metrics``.
 
-F2 will add ``query_spatial_metrics``. The server opens the SQLite file with
-``mode=ro``; a writable handle would violate specs/shared/spatial-data-contract.md
-§7, so the read-only flag is part of this skeleton already.
+The server owns the SQLite file. It answers with a ``ToolOutcome`` envelope
+(tool-contract §6.1): successful rows, argument problems and "database missing"
+all travel through the same shape, so the orchestrator can degrade deliberately
+instead of guessing from prose.
 """
 
 from __future__ import annotations
 
 import os
-import sqlite3
+import time
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from mcp_servers.common import configure_logging, contract_version
+from mcp_servers.common import (
+    SourceName,
+    configure_logging,
+    contract_version,
+    error_outcome,
+    ok_outcome,
+)
+from mcp_servers.spatial_metrics.query import build_plan
+from mcp_servers.spatial_metrics.repository import SpatialDataUnavailable, SpatialRepository
+from mosaa_contracts.spatial import (
+    CONTRACT_VERSION as SPATIAL_CONTRACT_VERSION,
+    SpatialAggregate,
+    SpatialFact,
+    SpatialQuery,
+    SpatialQueryResult,
+)
+from mosaa_contracts.tool import ToolErrorCode
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = REPO_ROOT / "data" / "spatial" / "spatial_metrics.db"
-SERVICE_NAME = "spatial_metrics"
+SERVICE_NAME: SourceName = "spatial_metrics"
 
 logger = configure_logging()
 mcp = FastMCP(SERVICE_NAME)
@@ -29,36 +47,8 @@ def database_path() -> Path:
     return Path(os.environ.get("MOSAA_SPATIAL_DB", str(DEFAULT_DB_PATH))).resolve()
 
 
-def read_meta(path: Path) -> dict[str, str]:
-    """Return the ``_meta`` table of a built database, or ``{}`` if unreadable."""
-    if not path.is_file():
-        return {}
-    try:
-        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    except sqlite3.Error:
-        return {}
-    try:
-        rows = connection.execute("SELECT key, value FROM _meta").fetchall()
-    except sqlite3.Error:
-        return {}
-    finally:
-        connection.close()
-    return {str(key): str(value) for key, value in rows}
-
-
-def count_rows(path: Path) -> int | None:
-    if not path.is_file():
-        return None
-    try:
-        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    except sqlite3.Error:
-        return None
-    try:
-        return int(connection.execute("SELECT COUNT(*) FROM plots").fetchone()[0])
-    except sqlite3.Error:
-        return None
-    finally:
-        connection.close()
+def _elapsed_ms(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 3)
 
 
 @mcp.tool(
@@ -66,21 +56,32 @@ def count_rows(path: Path) -> int | None:
     description=(
         "服务健康检查。"
         "何时用：客户端启动自检、握手验证、确认指标库是否就绪。"
-        "何时不用：查询地块指标（F2 的 query_spatial_metrics，尚未实现）。"
+        "何时不用：查询地块指标（用 query_spatial_metrics）。"
         "无需必填参数。"
-        "返回 service、status、contract_version、db_path、db_exists、rows、"
-        "dataset_version、as_of；rows 为 null 表示数据库不可读，应答应视为能力不可用。"
+        "返回 service、status、contract_version、spatial_contract_version、db_path、"
+        "db_exists、rows、dataset_version、as_of；status 不是 ready 时指标查询不可用。"
     ),
 )
 def health() -> dict[str, Any]:
+    started = time.perf_counter()
     path = database_path()
-    meta = read_meta(path)
-    rows = count_rows(path)
-    status = "ready" if rows is not None else ("missing" if not path.is_file() else "unreadable")
+    repo = SpatialRepository(path)
+    try:
+        repo.validate()
+        meta = repo.read_meta()
+        status = "ready"
+        rows: int | None = _count_all(repo)
+    except SpatialDataUnavailable as exc:
+        logger.warning("health_degraded reason=%s", exc)
+        meta = {}
+        status = "missing" if not path.is_file() else "unusable"
+        rows = None
+
     payload = {
         "service": SERVICE_NAME,
         "status": status,
         "contract_version": contract_version(),
+        "spatial_contract_version": SPATIAL_CONTRACT_VERSION,
         "db_path": str(path),
         "db_exists": path.is_file(),
         "rows": rows,
@@ -88,11 +89,96 @@ def health() -> dict[str, Any]:
         "as_of": meta.get("as_of"),
     }
     logger.info("health_checked status=%s rows=%s", status, rows)
-    return payload
+    return ok_outcome(payload, source=SERVICE_NAME, latency_ms=_elapsed_ms(started))
+
+
+def _count_all(repo: SpatialRepository) -> int:
+    meta = repo.read_meta()
+    del meta  # only used to prove the file is readable
+    return repo.count(_count_plan())
+
+
+def _count_plan():
+    # A query with no filters/counts still goes through the normal planner, so
+    # health and the real tool cannot drift apart.
+    return build_plan(SpatialQuery(limit=1))
+
+
+@mcp.tool(
+    name="query_spatial_metrics",
+    description=(
+        "查询地块级空间指标（面积、绿地率、容积率），支持多条件过滤、排序与分组聚合。"
+        "何时用：某地块/某区县/某类用地的面积、绿地率、容积率是多少；按阈值筛选地块。"
+        "何时不用：问政策条文或义务（那是 search_urban_policy）；不知道地块编号时不要编造。"
+        "参数 query 必须符合 SpatialQuery："
+        "filters 内条件取 AND；district_in 为中文区县名；land_use_in 为代码（R1/R2/G1/M0/B1/C2）；"
+        "area_m2/green_ratio/far 各支持 gte/gt/lte/lt 四个边界，同侧只能给一个，"
+        "green_ratio 用小数比例（0.30 表示 30%，'低于 30%' 用 lt=0.30）；"
+        "limit 默认 10、最大 50；group_by 只能是 district/land_use 且必须配 aggregates。"
+        "返回 rows（地块明细）、matched_count（过滤后总数）、returned_count、truncated、"
+        "aggregates（分组统计）以及 dataset_version/as_of（回答必须回显）。"
+    ),
+)
+def query_spatial_metrics(query: SpatialQuery) -> dict[str, Any]:
+    started = time.perf_counter()
+    repo = SpatialRepository(database_path())
+    try:
+        repo.validate()
+        plan = build_plan(query)
+        matched = repo.count(plan)
+        rows = repo.fetch(plan)
+        aggregates = repo.aggregate(plan) if plan.aggregate_exprs else []
+        meta = repo.read_meta()
+        result = SpatialQueryResult(
+            query_echo=query,
+            rows=[SpatialFact.model_validate(row) for row in rows],
+            matched_count=matched,
+            returned_count=len(rows),
+            truncated=matched > len(rows),
+            aggregates=[SpatialAggregate.model_validate(row) for row in aggregates],
+            dataset_version=meta["dataset_version"],
+            as_of=date.fromisoformat(meta["as_of"]),
+            elapsed_ms=_elapsed_ms(started),
+        )
+    except SpatialDataUnavailable as exc:
+        logger.warning("spatial_data_unavailable reason=%s", exc)
+        return error_outcome(
+            ToolErrorCode.SPATIAL_DATA_UNAVAILABLE,
+            str(exc),
+            source=SERVICE_NAME,
+            latency_ms=_elapsed_ms(started),
+        )
+    except Exception:  # noqa: BLE001 - unexpected failures must not kill the server
+        logger.exception("query_failed")
+        return error_outcome(
+            ToolErrorCode.INTERNAL_TOOL_ERROR,
+            "query failed inside the spatial metrics server",
+            source=SERVICE_NAME,
+            latency_ms=_elapsed_ms(started),
+        )
+
+    logger.info(
+        "query_completed matched=%s returned=%s truncated=%s aggregates=%s",
+        result.matched_count,
+        result.returned_count,
+        result.truncated,
+        len(result.aggregates),
+    )
+    return ok_outcome(
+        result.model_dump(mode="json"),
+        source=SERVICE_NAME,
+        latency_ms=_elapsed_ms(started),
+        dataset_version=result.dataset_version,
+        truncated=result.truncated,
+    )
 
 
 def main() -> None:
-    logger.info("starting service=%s transport=stdio", SERVICE_NAME)
+    logger.info(
+        "starting service=%s transport=stdio spatial_contract=%s",
+        SERVICE_NAME,
+        SPATIAL_CONTRACT_VERSION,
+    )
     mcp.run()
 
 

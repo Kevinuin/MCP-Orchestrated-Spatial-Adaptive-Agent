@@ -8,16 +8,17 @@ stderr so the protocol stream stays clean.
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from mcp_servers.common import configure_logging, contract_version
+from mcp_servers.common import SourceName, configure_logging, contract_version, ok_outcome
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_POLICY_DIR = REPO_ROOT / "data" / "fixtures" / "urban_policy"
-SERVICE_NAME = "urban_policy"
+SERVICE_NAME: SourceName = "urban_policy"
 
 logger = configure_logging()
 mcp = FastMCP(SERVICE_NAME)
@@ -49,6 +50,7 @@ def count_policy_documents(directory: Path) -> int:
     ),
 )
 def health() -> dict[str, Any]:
+    started = time.perf_counter()
     directory = policy_dir()
     documents = count_policy_documents(directory)
     payload = {
@@ -60,7 +62,11 @@ def health() -> dict[str, Any]:
         "index_version": None,
     }
     logger.info("health_checked policy_docs=%s status=%s", documents, payload["status"])
-    return payload
+    return ok_outcome(
+        payload,
+        source=SERVICE_NAME,
+        latency_ms=round((time.perf_counter() - started) * 1000, 3),
+    )
 
 
 def main() -> None:
