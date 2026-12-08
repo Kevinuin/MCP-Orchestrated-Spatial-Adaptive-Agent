@@ -96,10 +96,8 @@ export interface ChatRequest {
 export interface Capabilities {
   database: string;
   cache: string;
-  vector_store: string;
-  retriever: string;
-  reranker: string;
   llm: string;
+  tools: string[];
   degraded: boolean;
 }
 

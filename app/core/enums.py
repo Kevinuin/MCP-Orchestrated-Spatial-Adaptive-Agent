@@ -1,4 +1,4 @@
-"""Domain enums for intent, complexity, strategy, order status and risk."""
+"""Domain enums for intent, complexity, strategy and tool risk."""
 
 from enum import Enum
 
@@ -11,18 +11,8 @@ class AppEnv(str, Enum):
 
 class IntentLabel(str, Enum):
     GREETING = "greeting"
-    CHITCHAT = "chitchat"
-    FAQ_POLICY = "faq_policy"
-    ORDER_INQUIRY = "order_inquiry"
-    LOGISTICS = "logistics"
-    REFUND = "refund"
-    RETURN_EXCHANGE = "return_exchange"
-    CANCEL_ORDER = "cancel_order"
-    PRODUCT_CONSULT = "product_consult"
-    RECOMMENDATION = "recommendation"
-    COUPON = "coupon"
-    COMPLAINT = "complaint"
-    HUMAN_HANDOFF = "human_handoff"
+    POLICY_QUESTION = "policy_question"
+    SPATIAL_QUERY = "spatial_query"
     OUT_OF_SCOPE = "out_of_scope"
 
 
@@ -51,16 +41,6 @@ class QueryComplexity(str, Enum):
     OUT_OF_SCOPE = "out_of_scope"
 
 
-class OrderStatus(str, Enum):
-    CREATED = "created"
-    PAID = "paid"
-    SHIPPED = "shipped"
-    DELIVERED = "delivered"
-    CANCELLED = "cancelled"
-    REFUNDING = "refunding"
-    REFUNDED = "refunded"
-
-
 class ToolRisk(str, Enum):
     READ = "read"
     WRITE = "write"
@@ -73,15 +53,3 @@ class CompressionLevel(str, Enum):
     SOFT_TRUNCATE = "soft_truncate"
     HARD_COMPRESS = "hard_compress"
     AUTO_COMPACT = "auto_compact"
-
-
-class DocumentCategory(str, Enum):
-    FAQ = "faq"
-    RETURN_POLICY = "return_policy"
-    SHIPPING = "shipping"
-    WARRANTY = "warranty"
-    COUPON = "coupon"
-    PRODUCT = "product"
-    PAYMENT = "payment"
-    ACCOUNT = "account"
-    AFTERSALE = "aftersale"

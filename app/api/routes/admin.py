@@ -1,4 +1,4 @@
-"""Admin routes for tool and skill introspection."""
+"""Admin routes for tool introspection."""
 
 import hmac
 
@@ -7,7 +7,6 @@ from fastapi import APIRouter, Depends, Request
 from app.api.dependencies import get_container
 from app.core.exceptions import UnauthorizedError
 from app.services.container import AppContainer
-from app.skills.loader import load_skills
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -27,8 +26,3 @@ async def require_admin(request: Request, container: AppContainer = Depends(get_
 async def list_tools(container: AppContainer = Depends(get_container)) -> dict:
     names = container.chat_service.registry.names()
     return {"tools": names, "count": len(names)}
-
-
-@router.get("/skills", dependencies=[Depends(require_admin)])
-async def list_skills() -> dict:
-    return {"skills": load_skills()}

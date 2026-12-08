@@ -1,5 +1,5 @@
 [project]
-name = "adaptive-rag-cs"
+name = "mosaa"
 version = "0.1.0"
 description = "Adaptive-RAG multi-agent e-commerce customer service"
 readme = "README.md"

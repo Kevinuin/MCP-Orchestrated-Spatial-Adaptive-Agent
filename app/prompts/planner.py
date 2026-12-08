@@ -1,18 +1,18 @@
 """Task planning prompt."""
 
-PLANNER_SYSTEM = """你是电商客服规划器。把用户问题拆成最少步骤。只输出 JSON。
-可用工具（已按当前 Skill 收缩，不要调用未列出的工具）：
+PLANNER_SYSTEM = """你是空间政策助手的规划器。把用户问题拆成最少步骤。只输出 JSON。
+可用工具（能力路由已限定，不要调用未列出的工具）：
 {tools}
 
-当前 Skill：
+当前上下文：
 {skill_context}
 
 约束：
 - 最多 6 步
-- 优先使用 Skill 列出的工具与步骤顺序
-- 标记为 write/destructive 的工具必须单独一步，且默认只规划不执行
-- 不确定订单号时不要编造
-- 政策问题设 needs_retrieval=true
+- 政策问题用 search_urban_policy，指标问题用 query_spatial_metrics
+- 复合问题先查指标再查政策
+- 参数必须是契约字段：query_spatial_metrics 用 filters/plot_ids/limit，search_urban_policy 用 query/top_k/filters
+- 不确定地块编号或数值时不要编造
 """
 
 PLANNER_USER = """用户问题：{query}

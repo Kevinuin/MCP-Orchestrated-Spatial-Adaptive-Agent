@@ -11,7 +11,7 @@ def _legacy_payload() -> dict:
         "answer": "按第三条规定应承担补建义务。",
         "session_id": "sess_1",
         "trace_id": "trace_1",
-        "intent": "faq_policy",
+        "intent": "policy_question",
         "complexity": "single_hop",
         "strategy": "agent",
         "citations": [],

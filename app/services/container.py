@@ -11,18 +11,10 @@ from app.mcp.client import MCPClient, MCPClientConnectError, default_server_conf
 from app.mcp.tools import build_adapters
 from app.providers.base import LLMProvider
 from app.providers.deepseek import DeepSeekProvider
-from app.providers.embeddings import build_embedding_provider
 from app.providers.fake import OfflineLLMProvider
-from app.providers.reranker import CrossEncoderRerankProvider
 from app.repositories.db import create_engine, create_session_factory, init_schema
-from app.retrieval.cache import MemoryRetrievalCache, RedisRetrievalCache
-from app.retrieval.hybrid import HybridRetriever
-from app.retrieval.ingest import ingest_knowledge
-from app.retrieval.reranker import DocumentReranker
-from app.retrieval.vector import VectorRetriever
 from app.services.chat_service import ChatService
-from app.services.seed import seed_demo_data
-from app.tools.factory import build_tool_registry
+from app.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -35,9 +27,7 @@ class AppContainer:
         chat_service: ChatService,
         engine,
         session_factory,
-        retriever: HybridRetriever,
         redis=None,
-        vector_store=None,
         mcp_clients: list[MCPClient] | None = None,
     ) -> None:
         self.settings = settings
@@ -45,16 +35,14 @@ class AppContainer:
         self.chat_service = chat_service
         self.engine = engine
         self.session_factory = session_factory
-        self.retriever = retriever
         self.redis = redis
-        self.vector_store = vector_store
         self.mcp_clients: list[MCPClient] = list(mcp_clients or [])
 
     async def aclose(self) -> None:
         for client in self.mcp_clients:
             try:
                 await client.aclose()
-            except Exception:  # noqa: BLE001 - shutdown must not raise
+            except BaseException:  # noqa: BLE001 - shutdown must not raise
                 logger.warning("mcp_client_close_failed server=%s", client.config.name)
         self.mcp_clients = []
         closer = getattr(self.llm, "aclose", None)
@@ -76,30 +64,7 @@ async def build_infrastructure(settings: Settings):
     return engine, session_factory, redis
 
 
-async def build_retrieval(settings: Settings, redis):
-    """Build the knowledge ingestion and hybrid retrieval components."""
-    embedder = build_embedding_provider(settings)
-    cache = (
-        RedisRetrievalCache(redis, ttl_seconds=settings.retrieval_cache_ttl_seconds)
-        if redis is not None
-        else MemoryRetrievalCache(ttl_seconds=settings.retrieval_cache_ttl_seconds)
-    )
-    bm25, store, _ = await ingest_knowledge(
-        settings.knowledge_dir,
-        embedder,
-        settings=settings,
-        qdrant_url=settings.qdrant_url,
-        qdrant_collection=settings.qdrant_collection,
-        embedding_dim=getattr(embedder, "dim", settings.embedding_dim),
-    )
-    retriever = HybridRetriever(
-        bm25, VectorRetriever(store, embedder), rrf_k=settings.rrf_k, cache=cache
-    )
-    reranker = DocumentReranker(CrossEncoderRerankProvider(settings))
-    return retriever, reranker, store
-
-
-async def _register_mcp_tools(registry) -> list[MCPClient]:
+async def _register_mcp_tools(registry: ToolRegistry) -> list[MCPClient]:
     """Connect the MCP servers and register their tools; degrade on failure.
 
     A broken MCP server must never stop the API from booting: it is logged and
@@ -139,30 +104,21 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         if redis is not None
         else InMemoryRateLimiter(limit=settings.rate_limit_per_minute)
     )
-    retriever, reranker, store = await build_retrieval(settings, redis)
-    registry = build_tool_registry(retriever)
+    registry = ToolRegistry()
     mcp_clients = await _register_mcp_tools(registry) if settings.mcp_enabled else []
     chat_service = ChatService(
         settings=settings,
         llm=llm,
-        retriever=retriever,
-        reranker=reranker,
         session_factory=session_factory,
         rate_limiter=rate_limiter,
         registry=registry,
     )
-    if seed:
-        async with session_factory() as session:
-            await seed_demo_data(session)
-            await session.commit()
     logger.info(
-        "runtime_ready database=%s cache=%s vector_store=%s llm=%s local_embedding=%s cross_encoder=%s",
+        "runtime_ready database=%s cache=%s llm=%s mcp_tools=%s",
         "sqlite" if settings.use_sqlite else "postgresql",
         "redis" if redis is not None else "memory",
-        type(store).__name__,
         "deepseek" if settings.llm_configured else "offline",
-        settings.local_embedding_configured,
-        settings.cross_encoder_configured,
+        registry.names(),
     )
     return AppContainer(
         settings=settings,
@@ -170,8 +126,6 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         chat_service=chat_service,
         engine=engine,
         session_factory=session_factory,
-        retriever=retriever,
         redis=redis,
-        vector_store=store,
         mcp_clients=mcp_clients,
     )

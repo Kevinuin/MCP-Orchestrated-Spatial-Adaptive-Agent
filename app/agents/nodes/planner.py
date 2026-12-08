@@ -1,8 +1,6 @@
-"""Planner that turns intent, skills and complexity into tool plans."""
+"""Planner: deterministic rule plan offline, capability-constrained LLM plan online."""
 
 from __future__ import annotations
-
-import re
 
 from app.agents.capabilities import Capability, extract_signals
 from app.agents.planner_rules import CAPABILITY_TOOL, build_rule_plan
@@ -15,12 +13,8 @@ from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
 from app.schemas.agent import AgentPlan, PlanStep
 from app.schemas.chat import ActionProposal
-from app.skills.loader import match_skill
 from app.tools.permissions import WRITE_RISKS
 from app.tools.registry import ToolRegistry
-
-_ORDER_RE = re.compile(r"ORD\d+", re.IGNORECASE)
-_ALWAYS_AVAILABLE = ("search_knowledge", "escalate_to_human")
 
 
 class Planner:
@@ -43,24 +37,20 @@ class Planner:
         summary: str,
         capabilities: tuple[Capability, ...] | None = None,
     ) -> AgentPlan:
-        skill = match_skill(query, intent_label)
-        allowed_names = _allowed_tools(skill, self._registry)
+        if capabilities is None:
+            capabilities = ()
         if isinstance(self._llm, OfflineLLMProvider):
-            if capabilities is not None:
-                return build_rule_plan(query, capabilities, extract_signals(query))
-            return (
-                skill_to_plan(skill, query, self._registry)
-                if skill
-                else _knowledge_fallback(query, self._registry)
-            )
+            return build_rule_plan(query, capabilities, extract_signals(query))
+
+        allowed = {CAPABILITY_TOOL[capability] for capability in capabilities}
         try:
             response = await self._llm.generate(
                 [
                     {
                         "role": "system",
                         "content": PLANNER_SYSTEM.format(
-                            tools=self._tool_catalog(allowed_names),
-                            skill_context=_format_skill(skill),
+                            tools=self._tool_catalog(allowed or None),
+                            skill_context="无",
                         ),
                     },
                     {
@@ -75,20 +65,13 @@ class Planner:
                 response_format={"type": "json_object"},
             )
             plan = parse_model(response.content, AgentPlan)
-            plan = _sanitize_plan(plan, self._registry, allowed_names)
-            if capabilities is not None:
-                plan = _enforce_capabilities(plan, capabilities, query)
+            plan = _sanitize_plan(plan, self._registry, allowed)
+            plan = _enforce_capabilities(plan, capabilities, query)
             if plan.steps:
-                if skill:
-                    plan.rationale = f"skill:{skill['name']};{plan.rationale}"
                 return plan
         except (LLMOutputError, LLMProviderError):
             pass
-        if capabilities is not None:
-            return build_rule_plan(query, capabilities, extract_signals(query))
-        if skill:
-            return skill_to_plan(skill, query, self._registry)
-        return _knowledge_fallback(query, self._registry)
+        return build_rule_plan(query, capabilities, extract_signals(query))
 
 
 def _enforce_capabilities(
@@ -96,12 +79,7 @@ def _enforce_capabilities(
     capabilities: tuple[Capability, ...],
     query: str,
 ) -> AgentPlan:
-    """Keep only tools the router allowed, then fill any missing capability.
-
-    An LLM that ignores the capability list (or forgets a step) must not be able
-    to bypass the router: out-of-scope tools are dropped and missing ones are
-    added deterministically.
-    """
+    """Keep only tools the router allowed, then fill any missing capability."""
     allowed = {CAPABILITY_TOOL[capability] for capability in capabilities}
     kept = [step for step in plan.steps if not step.tool_name or step.tool_name in allowed]
     present = {step.tool_name for step in kept if step.tool_name}
@@ -114,27 +92,9 @@ def _enforce_capabilities(
     extra = build_rule_plan(query, missing, extract_signals(query), goal_prefix="capability_fill")
     next_id = len(kept) + 1
     filled = [
-        step.model_copy(update={"step_id": next_id + index})
-        for index, step in enumerate(extra.steps)
+        step.model_copy(update={"step_id": next_id + index}) for index, step in enumerate(extra.steps)
     ]
     return AgentPlan(steps=[*kept, *filled][:8], rationale=f"{plan.rationale};filled:{len(filled)}")
-
-
-def _allowed_tools(skill: dict | None, registry: ToolRegistry) -> set[str] | None:
-    if skill is None:
-        return None
-    names = set(registry.names())
-    allowed = {name for name in skill.get("tools", []) if name in names}
-    allowed.update(name for name in _ALWAYS_AVAILABLE if name in names)
-    return allowed or None
-
-
-def _format_skill(skill: dict | None) -> str:
-    if skill is None:
-        return "无（通用工具集）"
-    steps = "、".join(skill.get("steps") or [])
-    tools = ", ".join(skill.get("tools") or [])
-    return f"{skill['name']}：{skill.get('description', '')}。步骤：{steps}。工具：{tools}"
 
 
 def _sanitize_plan(
@@ -147,66 +107,6 @@ def _sanitize_plan(
         names = names & allowed
     steps = [step for step in plan.steps if not step.tool_name or step.tool_name in names]
     return AgentPlan(steps=steps[:6], rationale=plan.rationale)
-
-
-def skill_to_plan(skill: dict, query: str, registry: ToolRegistry) -> AgentPlan:
-    steps: list[PlanStep] = []
-    for index, tool_name in enumerate(skill.get("tools", []), start=1):
-        if tool_name not in registry.names():
-            continue
-        steps.append(
-            PlanStep(
-                step_id=index,
-                goal=skill["name"],
-                tool_name=tool_name,
-                arguments=_tool_arguments(tool_name, query),
-                needs_retrieval=tool_name == "search_knowledge",
-            )
-        )
-    if steps:
-        return AgentPlan(steps=steps, rationale=f"skill:{skill['name']}")
-    return _knowledge_fallback(query, registry)
-
-
-def _tool_arguments(tool_name: str, query: str) -> dict:
-    if tool_name in {"search_knowledge"}:
-        return {"query": query[:200]}
-    if tool_name in {"search_products"}:
-        return {"query": query[:80]}
-    if tool_name == "recommend_products":
-        return {"query": query[:80]}
-    if tool_name in {
-        "get_order",
-        "get_order_items",
-        "track_shipment",
-        "cancel_order",
-        "create_return_request",
-        "create_refund_request",
-    }:
-        match = _ORDER_RE.search(query)
-        if match:
-            arguments = {"order_id": match.group(0).upper()}
-            if tool_name in {"create_return_request", "create_refund_request"}:
-                arguments["reason"] = query[:200]
-            return arguments
-    return {}
-
-
-def _knowledge_fallback(query: str, registry: ToolRegistry) -> AgentPlan:
-    if "search_knowledge" in registry.names():
-        return AgentPlan(
-            steps=[
-                PlanStep(
-                    step_id=1,
-                    goal="policy lookup",
-                    tool_name="search_knowledge",
-                    arguments={"query": query},
-                    needs_retrieval=True,
-                )
-            ],
-            rationale="fallback_knowledge",
-        )
-    return AgentPlan(steps=[], rationale="empty")
 
 
 async def planner_node(state: AgentState, planner: Planner) -> dict:
@@ -235,32 +135,9 @@ async def planner_node(state: AgentState, planner: Planner) -> dict:
     )
     plan = await planner.create_plan(
         state["user_query"],
-        intent.label.value if intent else "faq_policy",
+        intent.label.value if intent else "policy_question",
         state.get("summary") or "",
         capabilities,
-    )
-    write_steps = [
-        step
-        for step in plan.steps
-        if step.tool_name and planner._registry.get(step.tool_name).risk in WRITE_RISKS
-    ]
-    if any(
-        _explicit_write_request(state["user_query"], step.tool_name or "") for step in write_steps
-    ):
-        if any(not step.arguments.get("order_id") for step in write_steps):
-            return {
-                "plan": plan.model_copy(update={"steps": []}),
-                "extra": {"missing_order_id": True},
-            }
-    plan = plan.model_copy(
-        update={
-            "steps": [
-                step
-                for step in plan.steps
-                if step not in write_steps
-                or _explicit_write_request(state["user_query"], step.tool_name or "")
-            ]
-        }
     )
     pending = None
     for step in plan.steps:
@@ -273,43 +150,9 @@ async def planner_node(state: AgentState, planner: Planner) -> dict:
                 tool_name=tool.name,
                 arguments=step.arguments,
                 risk=tool.risk,
-                summary=_action_summary(tool.name, step.arguments),
+                summary=f"确认后将执行 {tool.name}。",
             )
             break
+    if pending is not None:
+        plan = plan.model_copy(update={"steps": [step for step in plan.steps if step.tool_name != pending.tool_name]})
     return {"plan": plan, "pending_action": pending}
-
-
-def _explicit_write_request(query: str, tool_name: str) -> bool:
-    if any(
-        cue in query
-        for cue in (
-            "规则",
-            "政策",
-            "条件",
-            "怎么",
-            "能不能",
-            "是否",
-            "可以吗",
-            "能退吗",
-            "能取消吗",
-        )
-    ):
-        return False
-    if tool_name == "cancel_order":
-        return any(cue in query for cue in ("取消", "不想要了"))
-    if tool_name == "create_refund_request":
-        return any(cue in query for cue in ("申请退款", "帮我退款", "我要退款"))
-    if tool_name == "create_return_request":
-        return any(cue in query for cue in ("申请退货", "帮我退货", "我要退货", "提交退货"))
-    return False
-
-
-def _action_summary(tool_name: str, arguments: dict) -> str:
-    order_id = arguments.get("order_id", "该订单")
-    if tool_name == "cancel_order":
-        return f"确认后将取消订单 {order_id}。请核对订单号。"
-    if tool_name == "create_refund_request":
-        return f"确认后将为订单 {order_id} 提交退款申请；提交不代表退款已到账。"
-    if tool_name == "create_return_request":
-        return f"确认后将为订单 {order_id} 提交退货申请；提交不代表退款已到账。"
-    return "确认后将提交该操作。"

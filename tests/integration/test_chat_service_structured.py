@@ -74,8 +74,6 @@ async def _service(tmp_path: Path, capsys=None):
         service = ChatService(
             settings=Settings(),
             llm=OfflineLLMProvider(),
-            retriever=None,  # type: ignore[arg-type]
-            reranker=None,  # type: ignore[arg-type]
             session_factory=factory,
             rate_limiter=InMemoryRateLimiter(limit=1000),
             registry=registry,

@@ -3,7 +3,6 @@
 from collections.abc import AsyncIterator
 
 from app.providers.base import LLMResponse
-from app.providers.embeddings import HashEmbeddingProvider
 from app.schemas.common import TokenUsage
 
 
@@ -52,10 +51,6 @@ class FakeLLMProvider:
         text = response.content or ""
         for index in range(0, len(text), 4):
             yield text[index : index + 4]
-
-
-class FakeEmbeddingProvider(HashEmbeddingProvider):
-    pass
 
 
 class OfflineLLMProvider(FakeLLMProvider):

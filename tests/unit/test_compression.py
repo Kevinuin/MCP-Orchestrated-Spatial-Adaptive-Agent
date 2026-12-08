@@ -17,7 +17,7 @@ def test_compression_levels_follow_budget_ratios() -> None:
 
 
 def test_soft_truncate_shrinks_tool_payload() -> None:
-    fat = ToolResult(name="get_order", success=True, output={"blob": "x" * 2000})
+    fat = ToolResult(name="query_spatial_metrics", success=True, output={"blob": "x" * 2000})
     shrunk = compress_tool_results([fat], CompressionLevel.SOFT_TRUNCATE)
     assert shrunk[0].truncated is True
     assert len(str(shrunk[0].output)) < 800

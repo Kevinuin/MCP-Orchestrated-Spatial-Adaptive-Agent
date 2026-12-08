@@ -25,8 +25,6 @@ class CapabilitiesResponse(BaseModel):
 
     database: str
     cache: str
-    vector_store: str
-    retriever: str
-    reranker: str
     llm: str
+    tools: list[str] = Field(default_factory=list)
     degraded: bool

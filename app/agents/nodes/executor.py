@@ -23,18 +23,7 @@ from app.tools.base import Tool, ToolContext
 from app.tools.permissions import WRITE_RISKS, assert_permitted
 from app.tools.registry import ToolRegistry
 
-READ_FALLBACKS: dict[str, list[str]] = {
-    "get_order": ["search_knowledge"],
-    "get_order_items": ["get_order", "search_knowledge"],
-    "track_shipment": ["get_order", "search_knowledge"],
-    "get_product_detail": ["search_products", "search_knowledge"],
-    "search_products": ["search_knowledge"],
-    "recommend_products": ["search_products", "search_knowledge"],
-    "get_coupon": ["search_knowledge"],
-    "get_warranty": ["search_knowledge"],
-    "get_refund_status": ["search_knowledge"],
-    "check_inventory": ["search_products", "search_knowledge"],
-}
+READ_FALLBACKS: dict[str, list[str]] = {}
 
 
 def _fingerprint(tool_name: str, arguments: dict) -> str:
@@ -45,10 +34,6 @@ def _fingerprint(tool_name: str, arguments: dict) -> str:
 
 
 def fallback_arguments(tool_name: str, step: PlanStep, query: str) -> dict:
-    if tool_name == "search_knowledge":
-        return {"query": query[:200]}
-    if tool_name in {"search_products", "recommend_products"}:
-        return {"query": (step.arguments.get("query") or query)[:80]}
     return dict(step.arguments)
 
 

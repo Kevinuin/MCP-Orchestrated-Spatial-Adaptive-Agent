@@ -21,12 +21,9 @@ from app.infra.rate_limit import RateLimiter
 from app.observability.metrics import REQUEST_LATENCY, REQUESTS, ROUTING, STAGE_LATENCY, TOKEN_USAGE
 from app.providers.base import LLMProvider
 from app.repositories.session_repository import SessionRepository
-from app.retrieval.hybrid import HybridRetriever
-from app.retrieval.reranker import DocumentReranker
 from app.schemas.chat import ActionProposal, ChatRequest, ChatResponse
 from app.schemas.common import LatencyBreakdown, TokenUsage
 from app.services.response_builder import build_structured_payload, tool_trace
-from app.tools.factory import build_tool_registry
 from app.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -46,19 +43,15 @@ class ChatService:
         *,
         settings: Settings,
         llm: LLMProvider,
-        retriever: HybridRetriever,
-        reranker: DocumentReranker,
         session_factory: async_sessionmaker[AsyncSession],
         rate_limiter: RateLimiter,
         registry: ToolRegistry | None = None,
     ) -> None:
         self._settings = settings
         self._llm = llm
-        self._retriever = retriever
-        self._reranker = reranker
         self._session_factory = session_factory
         self._rate_limiter = rate_limiter
-        self.registry = registry or build_tool_registry(retriever)
+        self.registry = registry or ToolRegistry()
         self._pending_actions: dict[str, PendingConfirmation] = {}
         self._graph = build_graph(
             llm=llm,
