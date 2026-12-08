@@ -1,6 +1,6 @@
 # F1 · 城市政策检索（search_urban_policy）业务规范
 
-> 版本：v0.1（G3 待批）· 所属里程碑：M2 · 最后更新：2026-12-08
+> 版本：v1.0（G3 已批准；T0–T8 已实现）· 所属里程碑：M2 · 最后更新：2026-12-08
 > 上位文档：[mission.md](../../.sdd/mission.md)（S1/S4）、[spatial-data-contract.md](../shared/spatial-data-contract.md)、[tool-contract.md](../shared/tool-contract.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 下游文档：[plan.md](plan.md)、[tasks.md](tasks.md)
 
@@ -89,6 +89,8 @@
 
 ## 7. 契约增量（需 G3 一并批准）
 
+> **裁定记录（2026-12-08，G3）**：Q1–Q4 全部批准。C3 已落地为工具契约 1.2.0（`ToolOutcomeMeta.degraded`），schema 已重导出。
+
 ### C3 · `ToolOutcomeMeta.degraded`
 
 | 项 | 内容 |
@@ -137,6 +139,8 @@ Given 语料目录被移走，Then `ok=false`、`error.code=POLICY_INDEX_UNAVAIL
 5. 不删除旧电商语料（`knowledge/*.md` 39 篇留到 F6/B4）。
 
 ## 10. 待 Owner 裁定（G3）
+
+> **裁定结果（2026-12-08）**：Q1 批准（C3 落地）；Q2 批准（独立语料目录，旧语料留 F6）；Q3 批准（服务端不调 LLM）；Q4 批准（缺依赖时降级并标记 `degraded`）。
 
 | ID | 问题 | 建议 |
 |:--|:--|:--|

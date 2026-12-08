@@ -160,3 +160,4 @@ grep -rn "call_mcp_tool\|MCPToolProxy\|LOCAL_CATALOG" app/ tests/
 |:--|:--|:--|
 | 2026-12-07 | v0.1 | 首次登记：46 项资产（B1 12 / B2 13 / B3 7 / B4 8 / B5 6），全部为提案状态，尚未执行任何删除 |
 | 2026-12-08 | v0.2 | T7 执行 B2 首批：删除假 MCP（M-029 `runtime.py`、M-030 `adapter.py`、M-031 `test_mcp.py`）及其在 `container.py` / `executor.py` / 工具描述 / `settings.mcp_remote_url` 中的引用；grep 残留仅剩 e2e 的负向断言。待处理 41→38 |
+| 2026-12-08 | v0.3 | F1 新增 `knowledge/urban_policy/`（3 份示例政策）作为政策语料；**B4 未执行**：39 篇电商语料仍在 `knowledge/*.md`，按原计划留到 F6 删除（语料目录隔离已避免索引污染） |

@@ -1,6 +1,6 @@
 # 共享契约：MCP 工具（Tool Contract）
 
-> 契约版本：**1.1.0** · 状态：**G3 已批准（2026-12-07）** · 最后更新：2026-12-07
+> 契约版本：**1.2.0** · 状态：**G3 已批准（2026-12-08，C3 `degraded`）** · 最后更新：2026-12-08
 > 上位文档：[mission.md](../../.sdd/mission.md)、[tech-stack.md](../../.sdd/tech-stack.md)、[global-standards.md](../../.sdd/global-standards.md)
 > 同级契约：[spatial-data-contract.md](spatial-data-contract.md)（`query_spatial_metrics` 的参数与结果形状由其定义）
 > 下游消费方：`mosaa_contracts/`（代码）、F3 MCP 客户端、F1/F2 服务端、F4 编排节点、F5 前端、契约测试
@@ -327,3 +327,4 @@
 |:--|:--|:--|:--|
 | 2026-12-07 | 1.0.0 | 首个版本：descriptor、invocation/outcome envelope、8 个错误码、两个工具 schema | — |
 | 2026-12-07 | **1.1.0** | §6.1 明确 envelope 生产者（服务端负责工具级、客户端负责传输级）；`query_spatial_metrics` 的 schema 随空间契约 2.0.0 变化（`far`、`gt`/`lt`） | envelope 形状不变，向后兼容 |
+| 2026-12-08 | **1.2.0** | **C3**：`ToolOutcomeMeta` 新增 `degraded: bool = false`；`score_kind` 的实际触发条件写入 F1 spec §6（完整=rerank / 无精排=rrf / 无向量=bm25） | 纯新增可选字段，向后兼容 |

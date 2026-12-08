@@ -1,7 +1,21 @@
 # F1 · 原子任务（search_urban_policy）
 
-> 版本：v0.1（G3 待批）· 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
+> 版本：v1.0（G3 已批准；T0–T8 已实现）· 最后更新：2026-12-08 · 规范：[spec.md](spec.md) · 方案：[plan.md](plan.md)
 > 规则：一次一个任务、一次提交；开工前确认前置；交付必须给"已实现/已验证/未验证"。
+
+## 执行状态（2026-12-08）
+
+| 任务 | 状态 | 证据 |
+|:--|:--|:--|
+| T0 契约 C3（degraded，1.2.0） | ✅ | 19 份 schema 同步；契约测试 35 项 |
+| T1 `mosaa_core` 基础 | ✅ | `test_policy_parsing.py`（8 项） |
+| T2 索引与融合 | ✅ | `test_policy_index.py`（6 项）；版本随内容变化 |
+| T3 检索编排（降级矩阵） | ✅ | `test_policy_search.py`（11 项，注入假 embedder/reranker） |
+| T4 服务端工具 + stdio 集成 | ✅ | `test_policy_tool.py`（AC-1…AC-5、AC-8、AC-9 + health） |
+| T5 语料与校验 | ✅ | `knowledge/urban_policy/`（3 份）+ `scripts/check_policy_corpus.py` |
+| T6 app 接线验证 | ✅ | 注册表可执行、schema 暴露 filters/top_k/min_score |
+| T7 TM-1 关闭与台账 | ✅ | `grep "import app" mcp_servers/` 为空；tech-stack/roadmap/register 已更新 |
+| T8 回归与报告 | ✅ | 127 项测试通过；ruff / mypy 干净 |
 
 ---
 

@@ -78,7 +78,7 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 
 | ID | 临时措施 | 原因 | 消除条件 | 责任人 |
 |:--|:--|:--|:--|:--|
-| TM-1 | `mcp_servers/urban_policy` 初期 `import app.retrieval.*` 复用检索栈 | 避免在 M1 就做大规模搬移，先用通链路 | M2 结束前把检索内核抽到 `mosaa_core/`，`app/` 与 server 均改为依赖 `mosaa_core`；`app/retrieval/` 删除或降为薄适配 | lead |
+| TM-1 | ~~`mcp_servers/urban_policy` 初期 `import app.retrieval.*` 复用检索栈~~ | 避免在 M1 就做大规模搬移，先用通链路 | **已关闭（2026-12-08，F1）**：检索内核抽到 `mosaa_core/`，server 只依赖 `mosaa_core` + `mosaa_contracts`；`app/retrieval/` 冻结不再演进，随 F6/B4 删除。核查：`grep -rn "import app" mcp_servers/` 为空 | lead |
 
 > 纪律：TM-1 存在期间，任何新增代码不得加深 `server → app` 依赖；PR 审查项之一。
 
@@ -167,9 +167,9 @@ Owner 选择方案 A：**独立 FastMCP 进程**。理由与代价：
 |:--|:--:|:--:|:--:|
 | 三层进程边界 | 是（本文 §3） | 是（两个独立服务 + stdio 客户端） | 是（7 项 stdio 往返测试） |
 | MCP 客户端（stdio、schema、超时、审计） | 是（tool-contract §2/§5/§6.1） | 是（`app/mcp/client.py`） | 是（客户端测试 + 集成测试） |
-| `urban_policy` MCP 服务 | 是（契约） | 部分（仅 `health`；`search_urban_policy` 属 F1） | 部分（health 往返） |
+| `urban_policy` MCP 服务 | 是（契约 1.2.0） | 是（`health` + `search_urban_policy`，`mosaa_core` 内核） | 是（AC-1…AC-9 集成测试 + 内核单测） |
 | `spatial_metrics` MCP 服务 + 只读 SQLite | 是（契约 2.0.0） | 是（`query_spatial_metrics`） | 是（AC-1…AC-9 集成测试） |
-| 混合检索栈 | 是（现有） | 是（现有） | 否（本轮未复跑） |
+| 混合检索栈 | 是（现有） | 是（`mosaa_core`：BM25 + 向量 + RRF + 精排；旧 `app/retrieval` 冻结） | 是（25 项内核单测） |
 | Plan-Execute-Reflect 循环 | 否（待 F4 spec） | 否 | 否 |
 | 前端契约扩展 | 否 | 否 | 否 |
 | 电商资产退役 | 是（migration-register） | 部分（假 MCP 已删，38 项待处理） | 部分（T7 grep 校验） |
