@@ -26,5 +26,6 @@ class LatencyBreakdown(BaseModel):
     retrieval_ms: float = 0.0
     rerank_ms: float = 0.0
     tool_ms: float = 0.0
+    reflect_ms: float = 0.0
     llm_ms: float = 0.0
     total_ms: float = 0.0

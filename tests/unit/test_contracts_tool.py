@@ -159,13 +159,9 @@ def test_app_error_codes_contain_mapped_targets() -> None:
     * once the codes are added, this test fails until the pending list is
       emptied — the tripwire cannot be forgotten.
     """
-    pending_app_codes = {
-        "MCP_TIMEOUT",
-        "MCP_UNAVAILABLE",
-        "MCP_SCHEMA_MISMATCH",
-        "POLICY_INDEX_UNAVAILABLE",
-        "SPATIAL_DATA_UNAVAILABLE",
-    }
+    # F4 added the five MCP/domain codes that tool-contract §7.2 promised, so the
+    # pending list is now empty: every mapped target must exist in the app enum.
+    pending_app_codes: set[str] = set()
     tree = ast.parse(APP_ERROR_CODES.read_text(encoding="utf-8"))
     values: set[str] = set()
     for node in ast.walk(tree):

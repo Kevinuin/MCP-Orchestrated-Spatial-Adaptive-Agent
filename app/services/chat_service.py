@@ -62,8 +62,6 @@ class ChatService:
         self._graph = build_graph(
             llm=llm,
             settings=settings,
-            retriever=retriever,
-            reranker=reranker,
             registry=self.registry,
         )
 
@@ -103,6 +101,15 @@ class ChatService:
                                 event["intent"] = payload["intent"].label.value
                             if isinstance(payload, dict) and payload.get("strategy"):
                                 event["strategy"] = payload["strategy"].value
+                            verdict = (
+                                payload.get("reflection") if isinstance(payload, dict) else None
+                            )
+                            if verdict is not None:
+                                event["reflection"] = {
+                                    "status": verdict.status.value,
+                                    "action": verdict.action.value,
+                                    "attempt": verdict.attempt,
+                                }
                             await queue.put(event)
                 except GuardrailError as exc:
                     holder["guardrail"] = exc

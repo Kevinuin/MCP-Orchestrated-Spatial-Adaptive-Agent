@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from app.agents.capabilities import Capability, extract_signals
+from app.agents.planner_rules import CAPABILITY_TOOL, build_rule_plan
 from app.agents.state import AgentState
 from app.core.exceptions import LLMOutputError, LLMProviderError
 from app.core.ids import new_id
@@ -34,10 +36,18 @@ class Planner:
             lines.append(f"- {tool.name}: {tool.description} [{tool.risk.value}]")
         return "\n".join(lines) or "- (no tools)"
 
-    async def create_plan(self, query: str, intent_label: str, summary: str) -> AgentPlan:
+    async def create_plan(
+        self,
+        query: str,
+        intent_label: str,
+        summary: str,
+        capabilities: tuple[Capability, ...] | None = None,
+    ) -> AgentPlan:
         skill = match_skill(query, intent_label)
-        allowed = _allowed_tools(skill, self._registry)
+        allowed_names = _allowed_tools(skill, self._registry)
         if isinstance(self._llm, OfflineLLMProvider):
+            if capabilities is not None:
+                return build_rule_plan(query, capabilities, extract_signals(query))
             return (
                 skill_to_plan(skill, query, self._registry)
                 if skill
@@ -49,7 +59,7 @@ class Planner:
                     {
                         "role": "system",
                         "content": PLANNER_SYSTEM.format(
-                            tools=self._tool_catalog(allowed),
+                            tools=self._tool_catalog(allowed_names),
                             skill_context=_format_skill(skill),
                         ),
                     },
@@ -65,16 +75,49 @@ class Planner:
                 response_format={"type": "json_object"},
             )
             plan = parse_model(response.content, AgentPlan)
-            plan = _sanitize_plan(plan, self._registry, allowed)
+            plan = _sanitize_plan(plan, self._registry, allowed_names)
+            if capabilities is not None:
+                plan = _enforce_capabilities(plan, capabilities, query)
             if plan.steps:
                 if skill:
                     plan.rationale = f"skill:{skill['name']};{plan.rationale}"
                 return plan
         except (LLMOutputError, LLMProviderError):
             pass
+        if capabilities is not None:
+            return build_rule_plan(query, capabilities, extract_signals(query))
         if skill:
             return skill_to_plan(skill, query, self._registry)
         return _knowledge_fallback(query, self._registry)
+
+
+def _enforce_capabilities(
+    plan: AgentPlan,
+    capabilities: tuple[Capability, ...],
+    query: str,
+) -> AgentPlan:
+    """Keep only tools the router allowed, then fill any missing capability.
+
+    An LLM that ignores the capability list (or forgets a step) must not be able
+    to bypass the router: out-of-scope tools are dropped and missing ones are
+    added deterministically.
+    """
+    allowed = {CAPABILITY_TOOL[capability] for capability in capabilities}
+    kept = [step for step in plan.steps if not step.tool_name or step.tool_name in allowed]
+    present = {step.tool_name for step in kept if step.tool_name}
+    missing = tuple(
+        capability for capability in capabilities if CAPABILITY_TOOL[capability] not in present
+    )
+    if not missing:
+        return AgentPlan(steps=kept[:6], rationale=f"{plan.rationale};capability_ok")
+
+    extra = build_rule_plan(query, missing, extract_signals(query), goal_prefix="capability_fill")
+    next_id = len(kept) + 1
+    filled = [
+        step.model_copy(update={"step_id": next_id + index})
+        for index, step in enumerate(extra.steps)
+    ]
+    return AgentPlan(steps=[*kept, *filled][:8], rationale=f"{plan.rationale};filled:{len(filled)}")
 
 
 def _allowed_tools(skill: dict | None, registry: ToolRegistry) -> set[str] | None:
@@ -184,10 +227,17 @@ async def planner_node(state: AgentState, planner: Planner) -> dict:
             "pending_action": None,
         }
     intent = state.get("intent")
+    raw_capabilities = state.get("required_capabilities")
+    capabilities = (
+        tuple(Capability(capability) for capability in raw_capabilities)
+        if raw_capabilities is not None
+        else None
+    )
     plan = await planner.create_plan(
         state["user_query"],
         intent.label.value if intent else "faq_policy",
         state.get("summary") or "",
+        capabilities,
     )
     write_steps = [
         step

@@ -1,10 +1,36 @@
 """Agent planning, intent, complexity and tool-result schemas."""
 
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 from app.core.enums import IntentLabel, QueryComplexity, RetrievalStrategy, ToolRisk
+
+
+class ReflectionStatus(StrEnum):
+    """Why the reflector did or did not accept the collected evidence."""
+
+    SUFFICIENT = "sufficient"
+    EMPTY = "empty"
+    UNSUPPORTED = "unsupported"
+    OUT_OF_SCOPE = "out_of_scope"
+    TOOL_UNAVAILABLE = "tool_unavailable"
+
+
+class ReflectionAction(StrEnum):
+    CONTINUE = "continue"
+    RETRY = "retry"
+    REPLAN = "replan"
+    REFUSE = "refuse"
+
+
+class ReflectionVerdict(BaseModel):
+    status: ReflectionStatus
+    action: ReflectionAction
+    reasons: list[str] = Field(default_factory=list)
+    missing_aspects: list[str] = Field(default_factory=list)
+    attempt: int = 0
 
 
 class IntentResult(BaseModel):

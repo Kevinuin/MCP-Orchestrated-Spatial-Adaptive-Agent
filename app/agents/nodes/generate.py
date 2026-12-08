@@ -53,6 +53,9 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
     intent = state.get("intent")
     strategy = state.get("strategy") or RetrievalStrategy.DIRECT
     if isinstance(llm, OfflineLLMProvider):
+        if state.get("required_capabilities"):
+            answer, citations = _offline_space_answer(state)
+            return {"final_answer": answer, "citations": citations, "refused": False}
         answer, citation_ids = _offline_answer(state)
         citations = [
             Citation(
@@ -121,11 +124,94 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
 
 
 async def refuse_node(state: AgentState) -> dict:
+    reason = state.get("refusal_reason") or state.get("error")
+    if reason in {"EVIDENCE_INSUFFICIENT"}:
+        answer = "按现有资料没有找到足够信息（已尝试放宽条件）。请补充具体主题、区县或地块编号。"
+    elif reason in {"EVIDENCE_UNSUPPORTED"}:
+        citations = state.get("citations") or []
+        found = f"已找到 {len(citations)} 条相关资料，但" if citations else ""
+        answer = f"{found}不足以支持对该问题的结论。请补充更具体的条款或指标口径。"
+    elif reason in {"QUERY_OUT_OF_SCOPE"}:
+        answer = "该主题不在当前政策库覆盖范围内。本系统只处理城市信息学与空间政策相关的问题。"
+    elif reason in {
+        "POLICY_INDEX_UNAVAILABLE",
+        "SPATIAL_DATA_UNAVAILABLE",
+        "MCP_TIMEOUT",
+        "MCP_UNAVAILABLE",
+        "MCP_SCHEMA_MISMATCH",
+    }:
+        capability = "政策检索" if reason in {"POLICY_INDEX_UNAVAILABLE"} else "空间指标查询"
+        answer = f"{capability}当前不可用（{reason}）。请稍后重试或转人工。"
+        answer += _partial_evidence_note(state)
+    elif reason in {"HALLUCINATION_DETECTED"}:
+        answer = "现有证据不足以支持可靠答复，已停止生成。"
+    else:
+        answer = "这个问题超出当前服务范围，我无法协助。"
     return {
-        "final_answer": "这个问题超出电商客服范围，我无法协助。如需购物、订单、物流或售后帮助，请换个问题。",
+        "final_answer": answer,
         "refused": True,
-        "citations": [],
+        "citations": state.get("citations") or [],
+        "error": reason,
     }
+
+
+def _partial_evidence_note(state: AgentState) -> str:
+    """Q4: when one capability failed, say what *was* found instead of hiding it."""
+    for result in state.get("tool_results") or []:
+        if result.name != "query_spatial_metrics" or not result.success:
+            continue
+        output = result.output or {}
+        rows = output.get("rows") or []
+        if rows:
+            shown = "、".join(str(row.get("plot_id")) for row in rows[:3])
+            version = output.get("dataset_version", "未知")
+            return f"\n\n另：已查询到 {len(rows)} 个地块（{shown}…，数据版本 {version}），但缺少政策条文无法给出完整结论。"
+    return ""
+
+
+def _offline_space_answer(state: AgentState) -> tuple[str, list[Citation]]:
+    """Deterministic answer for offline runs: numbers from tools, text from policy."""
+    parts: list[str] = []
+    citations: list[Citation] = []
+
+    for result in state.get("tool_results") or []:
+        if not result.success:
+            continue
+        data = result.output or {}
+        if result.name == "query_spatial_metrics":
+            rows = data.get("rows") or []
+            if rows:
+                shown = "；".join(
+                    f"{row['plot_id']}（绿地率 {float(row['green_ratio']):.2f}，容积率 {float(row['far']):.2f}）"
+                    for row in rows[:3]
+                )
+                parts.append(
+                    f"按条件命中 {int(data.get('matched_count', len(rows)))} 个地块，例如：{shown}。"
+                    f"数据版本 {data.get('dataset_version')}。"
+                )
+            else:
+                parts.append("按条件没有命中地块。")
+        elif result.name == "search_urban_policy":
+            evidences = data.get("evidences") or []
+            if evidences:
+                top = evidences[0]
+                section = f" {top.get('section')}" if top.get("section") else ""
+                parts.append(
+                    f"依据《{top.get('doc_title')}》{section}：{str(top.get('excerpt', ''))[:200]}"
+                )
+                citations = [
+                    Citation(
+                        document_id=item.get("policy_id", ""),
+                        title=item.get("doc_title", ""),
+                        chunk_id=item.get("chunk_id", ""),
+                        section=item.get("section"),
+                    )
+                    for item in evidences[:3]
+                ]
+
+    if not parts:
+        return ("没有找到可用证据。", [])
+    return ("\n\n".join(parts), citations)
 
 
 def _extractive_fallback(query: str, evidence: str, tool_text: str) -> str:

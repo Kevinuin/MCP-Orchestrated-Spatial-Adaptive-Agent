@@ -3,7 +3,13 @@
 from typing import Any, TypedDict
 
 from app.core.enums import QueryComplexity, RetrievalStrategy
-from app.schemas.agent import AgentPlan, ComplexityResult, IntentResult, ToolResult
+from app.schemas.agent import (
+    AgentPlan,
+    ComplexityResult,
+    IntentResult,
+    ReflectionVerdict,
+    ToolResult,
+)
 from app.schemas.chat import ActionProposal, ChatMessage
 from app.schemas.common import LatencyBreakdown, TokenUsage
 from app.schemas.retrieval import Citation, RetrievedChunk
@@ -26,6 +32,11 @@ class AgentState(TypedDict, total=False):
     complexity: ComplexityResult | None
     strategy: RetrievalStrategy | None
     query_complexity: QueryComplexity | None
+    required_capabilities: list[str]
+    capability_rationale: str
+    reflection: ReflectionVerdict | None
+    reflection_rounds: int
+    refusal_reason: str | None
     rewritten_queries: list[str]
     retrieved_chunks: list[RetrievedChunk]
     plan: AgentPlan | None

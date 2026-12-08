@@ -73,6 +73,12 @@ async def self_correct_answer(
 async def faithfulness_node(
     state: AgentState, checker: FaithfulnessChecker, llm: LLMProvider
 ) -> dict:
+    # F4 layering: the reflector already judged the evidence. If it refused, the
+    # answer check must not run again (no double refusal, no useless LLM call).
+    reflection = state.get("reflection")
+    if reflection is not None and reflection.status.value != "sufficient":
+        return {}
+
     answer = state.get("final_answer") or ""
     if (
         state.get("refused")
