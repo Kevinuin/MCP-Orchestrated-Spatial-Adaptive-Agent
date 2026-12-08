@@ -1,0 +1,60 @@
+{"id": "routing-01", "query": "绿地率不足的补建义务是什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-02", "query": "绿地率要求有哪些", "expected_capabilities": ["policy_search"]}
+{"id": "routing-03", "query": "城市更新单元认定条件是什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-04", "query": "申报材料需要哪些", "expected_capabilities": ["policy_search"]}
+{"id": "routing-05", "query": "公示多少天", "expected_capabilities": ["policy_search"]}
+{"id": "routing-06", "query": "绿地率的定义是什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-07", "query": "数据版本怎么管理", "expected_capabilities": ["policy_search"]}
+{"id": "routing-08", "query": "缺测值怎么处理", "expected_capabilities": ["policy_search"]}
+{"id": "routing-09", "query": "引用数值要注明什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-10", "query": "办法的适用范围是什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-11", "query": "工业用地绿地率下限是多少", "expected_capabilities": ["policy_search"]}
+{"id": "routing-12", "query": "屋顶绿化怎么折算", "expected_capabilities": ["policy_search"]}
+{"id": "routing-13", "query": "单元内补建优先序怎么排", "expected_capabilities": ["policy_search"]}
+{"id": "routing-14", "query": "本办法什么时候施行", "expected_capabilities": ["policy_search"]}
+{"id": "routing-15", "query": "第三条规定了什么", "expected_capabilities": ["policy_search"]}
+{"id": "routing-16", "query": "PLOT-0007 的绿地率是多少", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-17", "query": "PLOT-0002 和 PLOT-0005 的面积", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-18", "query": "哪些地块绿地率低于 30%", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-19", "query": "杨浦区的平均容积率", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-20", "query": "面积不小于 5000 平方米的地块", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-21", "query": "容积率大于 2 的居住用地", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-22", "query": "静安区绿地率最高的地块", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-23", "query": "公共绿地的面积合计", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-24", "query": "浦东新区容积率超过 3 的地块", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-25", "query": "绿地率不超过 30% 的地块有多少", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-26", "query": "面积小于 5000 平方米的地块清单", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-27", "query": "徐汇区居住用地的数量", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-28", "query": "PLOT-0031 的容积率", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-29", "query": "绿地率高于 50% 的地块", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-30", "query": "M0 用地的平均绿地率", "expected_capabilities": ["spatial_metrics"]}
+{"id": "routing-31", "query": "哪些地块绿地率低于 30%，要承担什么补建义务", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-32", "query": "PLOT-0002 是否符合绿地率要求", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-33", "query": "容积率大于 2 的地块需要承担什么义务", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-34", "query": "杨浦区绿地率不足 30% 的地块有什么补建要求", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-35", "query": "哪些地块要补建，依据哪一条", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-36", "query": "静安区绿地率低于 30% 的地块怎么处理", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-37", "query": "找出容积率大于 2.0 且绿地率低于 30% 的居住用地，说明政策要求", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-38", "query": "PLOT-0019 是否适用城市更新单元政策", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-39", "query": "浦东新区低绿地率地块的补建义务", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-40", "query": "哪些居住用地需要承担补建义务", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-41", "query": "面积大于 30000 平方米的地块受什么政策约束", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-42", "query": "公共绿地是否需要补建", "expected_capabilities": ["policy_search"]}
+{"id": "routing-43", "query": "杨浦区容积率超过 2 的地块有哪些，政策怎么要求", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-44", "query": "绿地率低于 30% 的工业用地依据哪条整改", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-45", "query": "PLOT-0016 的绿地率是否达标，不达标怎么处理", "expected_capabilities": ["spatial_metrics", "policy_search"]}
+{"id": "routing-46", "query": "你好", "expected_capabilities": []}
+{"id": "routing-47", "query": "您好", "expected_capabilities": []}
+{"id": "routing-48", "query": "hi", "expected_capabilities": []}
+{"id": "routing-49", "query": "hello", "expected_capabilities": []}
+{"id": "routing-50", "query": "在吗", "expected_capabilities": []}
+{"id": "routing-51", "query": "谢谢", "expected_capabilities": []}
+{"id": "routing-52", "query": "多谢", "expected_capabilities": []}
+{"id": "routing-53", "query": "你好！", "expected_capabilities": []}
+{"id": "routing-54", "query": "您好。", "expected_capabilities": []}
+{"id": "routing-55", "query": "hi!", "expected_capabilities": []}
+{"id": "routing-56", "query": "hello.", "expected_capabilities": []}
+{"id": "routing-57", "query": "在吗？", "expected_capabilities": []}
+{"id": "routing-58", "query": "谢谢！", "expected_capabilities": []}
+{"id": "routing-59", "query": "多谢。", "expected_capabilities": []}
+{"id": "routing-60", "query": "您好！", "expected_capabilities": []}

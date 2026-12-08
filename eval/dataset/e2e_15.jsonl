@@ -1,0 +1,15 @@
+{"id": "e2e-01", "query": "绿地率不足的补建义务是什么", "expect_refused": false, "expect_tools": ["search_urban_policy"], "must_contain": ["补建"], "min_evidence": 1}
+{"id": "e2e-02", "query": "PLOT-0007 的绿地率是多少", "expect_refused": false, "expect_tools": ["query_spatial_metrics"], "must_contain": ["PLOT-0007", "2026.01"], "min_evidence": 0}
+{"id": "e2e-03", "query": "哪些地块绿地率低于 30%，要承担什么补建义务", "expect_refused": false, "expect_tools": ["query_spatial_metrics", "search_urban_policy"], "must_contain": ["地块", "补建"], "min_evidence": 1}
+{"id": "e2e-04", "query": "补建比例是多少", "expect_refused": true, "expect_error_code": "EVIDENCE_UNSUPPORTED", "expect_tools": ["search_urban_policy"], "must_contain": ["不足以支持"], "min_evidence": 0}
+{"id": "e2e-05", "query": "充电桩补贴怎么申请", "expect_refused": true, "expect_error_code": "QUERY_OUT_OF_SCOPE", "expect_tools": ["search_urban_policy"], "must_contain": ["覆盖范围"], "min_evidence": 0}
+{"id": "e2e-06", "query": "不存在区的绿地率要求是什么", "expect_refused": true, "expect_error_code": "EVIDENCE_INSUFFICIENT", "expect_tools": ["query_spatial_metrics", "search_urban_policy"], "must_contain": ["没有找到"], "min_evidence": 0}
+{"id": "e2e-07", "query": "第三条规定了什么", "expect_refused": false, "expect_tools": ["search_urban_policy"], "must_contain": ["第三条"], "min_evidence": 1}
+{"id": "e2e-08", "query": "哪些地块容积率大于 2", "expect_refused": false, "expect_tools": ["query_spatial_metrics"], "must_contain": ["地块"], "min_evidence": 0}
+{"id": "e2e-09", "query": "静安区绿地率低于 30% 的地块", "expect_refused": false, "expect_tools": ["query_spatial_metrics"], "must_contain": ["地块"], "min_evidence": 0}
+{"id": "e2e-10", "query": "你好", "expect_refused": false, "expect_tools": [], "must_contain": [], "min_evidence": 0}
+{"id": "e2e-11", "query": "绿地率要求是什么", "expect_refused": false, "expect_tools": ["search_urban_policy"], "must_contain": ["绿地率"], "min_evidence": 1}
+{"id": "e2e-12", "query": "PLOT-9999 的绿地率", "expect_refused": true, "expect_error_code": "EVIDENCE_INSUFFICIENT", "expect_tools": ["query_spatial_metrics"], "must_contain": ["没有找到"], "min_evidence": 0}
+{"id": "e2e-13", "query": "公共绿地要满足什么绿地率", "expect_refused": false, "expect_tools": ["search_urban_policy"], "must_contain": ["绿地率"], "min_evidence": 1}
+{"id": "e2e-14", "query": "面积大于 30000 平方米的地块受什么政策约束", "expect_refused": false, "expect_tools": ["query_spatial_metrics", "search_urban_policy"], "must_contain": ["地块"], "min_evidence": 1}
+{"id": "e2e-15", "query": "容积率大于 2.5 的居住用地有哪些", "expect_refused": false, "expect_tools": ["query_spatial_metrics"], "must_contain": ["地块"], "min_evidence": 0}

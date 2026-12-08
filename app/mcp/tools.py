@@ -71,6 +71,7 @@ class MCPToolAdapter(Tool):
                 output=outcome.data or {},
                 risk=self.risk,
                 truncated=outcome.meta.truncated,
+                degraded=outcome.meta.degraded,
             )
         error = outcome.error
         return ToolResult(

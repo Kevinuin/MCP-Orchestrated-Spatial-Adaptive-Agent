@@ -67,13 +67,29 @@ POLICY_CUES = (
     "不得",
     "适用范围",
     "时限",
+    "达标",
+    "下限",
+    "上限",
+    "标准",
+    "处理",
 )
 _ARTICLE_RE = re.compile(r"第[一二三四五六七八九十0-9]+条")
-DUTY_CUES = ("义务", "承担", "依据", "怎么规定", "应该", "是否需要", "要负")
+DUTY_CUES = (
+    "义务",
+    "承担",
+    "依据",
+    "怎么规定",
+    "应该",
+    "是否需要",
+    "要负",
+    "约束",
+    "处理",
+    "要求",
+)
 
 METRIC_CUES = ("面积", "绿地率", "绿化率", "容积率", "far", "地块", "平方公里", "平方米", "㎡")
 
-_GREETING_RE = re.compile(r"^(你好|您好|hi|hello|在吗|谢谢|多谢)[!！。.,，\s]*$", re.IGNORECASE)
+_GREETING_RE = re.compile(r"^(你好|您好|hi|hello|在吗|谢谢|多谢)[!！。.,，？?；;\s]*$", re.IGNORECASE)
 
 
 class Capability(StrEnum):
@@ -221,6 +237,10 @@ def decide_capabilities(
         or signals.thresholds
         or (signals.metric_cues and (signals.has_number or signals.districts))
         or (signals.metric_cues and "地块" in signals.metric_cues)
+        or (
+            signals.land_use
+            and any(word in text for word in ("哪些", "多少", "清单", "数量", "合计"))
+        )
     )
     wants_policy = bool(signals.policy_cues)
 

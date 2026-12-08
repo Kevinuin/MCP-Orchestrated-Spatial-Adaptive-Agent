@@ -3,7 +3,11 @@ import { Check, Copy, ShieldCheck } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { ActionProposal, Citation, Conversation, Message } from "../types";
+import { EvidenceList } from "./EvidenceList";
 import { Logo } from "./Logo";
+import { RefusalBanner } from "./RefusalBanner";
+import { SpatialTable } from "./SpatialTable";
+import { ToolTrace } from "./ToolTrace";
 
 function CitationList({ citations }: { citations: Citation[] }) {
   const unique = citations.filter((item, index, all) => all.findIndex((other) => other.chunk_id === item.chunk_id) === index);
@@ -52,7 +56,17 @@ export function MessageView({ conversation, busy, onConfirm, onCancel }: Message
           <div className="assistant-avatar"><Logo small /></div>
           <div className="assistant-body">
             {message.content ? <div className={`markdown ${message.state === "error" ? "message-error" : ""}`}><ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown></div> : <div className="thinking"><span /><span /><span /></div>}
+            {message.state === "streaming" && message.progress && <div className="progress-line">{message.progress}</div>}
             {message.state === "complete" && <>
+              {message.refused && <RefusalBanner code={message.errorCode} />}
+              <ToolTrace
+                tools={message.tools ?? []}
+                reflection={message.reflection}
+                capabilities={message.capabilities}
+                degraded={message.degraded}
+              />
+              <EvidenceList evidences={message.evidences ?? []} />
+              {message.spatial && <SpatialTable spatial={message.spatial} />}
               <CitationList citations={message.citations ?? []} />
               {message.pendingAction && <ActionCard action={message.pendingAction} disabled={busy} onConfirm={() => onConfirm(message.pendingAction!, message.id)} onCancel={() => onCancel(message.id)} />}
               <div className="message-tools"><button aria-label="复制回答" title="复制回答" onClick={() => void copy(message)}>{copiedId === message.id ? <Check size={16} /> : <Copy size={16} />}</button></div>

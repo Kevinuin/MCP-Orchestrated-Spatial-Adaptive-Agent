@@ -25,6 +25,7 @@ from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.reranker import DocumentReranker
 from app.schemas.chat import ActionProposal, ChatRequest, ChatResponse
 from app.schemas.common import LatencyBreakdown, TokenUsage
+from app.services.response_builder import build_structured_payload, tool_trace
 from app.tools.factory import build_tool_registry
 from app.tools.registry import ToolRegistry
 
@@ -111,6 +112,18 @@ class ChatService:
                                     "attempt": verdict.attempt,
                                 }
                             await queue.put(event)
+                            if isinstance(payload, dict) and payload.get("tool_results"):
+                                for tool_result in payload["tool_results"]:
+                                    trace = tool_trace(tool_result)
+                                    await queue.put(
+                                        {
+                                            "event": "tool",
+                                            "name": trace.name,
+                                            "success": trace.success,
+                                            "summary": trace.summary,
+                                            "degraded": trace.degraded,
+                                        }
+                                    )
                 except GuardrailError as exc:
                     holder["guardrail"] = exc
                 except Exception as exc:  # graph failures surface after the queue drains
@@ -273,6 +286,7 @@ class ChatService:
             error_code=result.get("error"),
             token_usage=result.get("token_usage") or TokenUsage(),
             latency=result.get("latency") or LatencyBreakdown(),
+            **build_structured_payload(result),
         )
 
     def _observe(self, response: ChatResponse, started: float) -> None:

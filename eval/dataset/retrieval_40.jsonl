@@ -1,0 +1,40 @@
+{"id": "retrieval-01", "query": "补建面积怎么计算", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-02", "query": "绿地率低于 30% 要承担什么", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-03", "query": "新建居住用地绿地率不得低于多少", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-04", "query": "工业用地绿地率上下限", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-05", "query": "屋顶绿化可以折算多少", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-06", "query": "补建绿地什么时候验收", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-07", "query": "城市更新单元绿地率如何统一核算", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第五条"}
+{"id": "retrieval-08", "query": "本办法适用范围", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第一条"}
+{"id": "retrieval-09", "query": "改建居住用地绿地率下限", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-10", "query": "补建面积不足 3% 怎么算", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-11", "query": "垂直绿化折算比例", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-12", "query": "绿地率数据口径", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "第六条"}
+{"id": "retrieval-13", "query": "本办法什么时候施行", "expected_policy_id": "urban_green_space_2026", "expected_section_contains": "附则"}
+{"id": "retrieval-14", "query": "城市更新单元认定条件", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-15", "query": "单元平均绿地率低于 30%", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-16", "query": "建成年代 2000 年以前", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-17", "query": "单元用地面积不小于 5000", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-18", "query": "单元内补建优先序", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-19", "query": "公共绿地相邻地块优先", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-20", "query": "跨地块平衡绿地率", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-21", "query": "申报材料清单", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-22", "query": "公示多少天", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第六条"}
+{"id": "retrieval-23", "query": "专家论证程序", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第六条"}
+{"id": "retrieval-24", "query": "单元补建总量 90%", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第五条"}
+{"id": "retrieval-25", "query": "杨浦区更新单元办法适用范围", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "附则"}
+{"id": "retrieval-26", "query": "单元认定目的", "expected_policy_id": "urban_renewal_unit_2026", "expected_section_contains": "第一条"}
+{"id": "retrieval-27", "query": "绿地率定义", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-28", "query": "用地面积是否含代征道路", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-29", "query": "绿地面积怎么反算", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第二条"}
+{"id": "retrieval-30", "query": "绿地率保留几位小数", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第三条"}
+{"id": "retrieval-31", "query": "数据版本格式", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-32", "query": "数据截面日期是什么", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第四条"}
+{"id": "retrieval-33", "query": "缺测值如何处理", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第五条"}
+{"id": "retrieval-34", "query": "绿地率大于 1 怎么办", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第五条"}
+{"id": "retrieval-35", "query": "政策阈值如何判断", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第六条"}
+{"id": "retrieval-36", "query": "数值与条文如何配合", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第六条"}
+{"id": "retrieval-37", "query": "引用数值要注明什么", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第七条"}
+{"id": "retrieval-38", "query": "引用条文要注明什么", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第七条"}
+{"id": "retrieval-39", "query": "无法给出证据怎么办", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第七条"}
+{"id": "retrieval-40", "query": "指引适用范围", "expected_policy_id": "plot_data_guideline_2026", "expected_section_contains": "第一条"}

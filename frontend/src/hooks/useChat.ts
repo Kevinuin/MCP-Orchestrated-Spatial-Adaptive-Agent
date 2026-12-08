@@ -13,6 +13,7 @@ type Action =
   | { type: "delete"; id: string }
   | { type: "start"; conversation: Conversation; user: Message; assistant: Message }
   | { type: "token"; conversationId: string; messageId: string; text: string }
+  | { type: "progress"; conversationId: string; messageId: string; text: string }
   | { type: "complete"; conversationId: string; messageId: string; response: ChatResponse }
   | { type: "fail"; conversationId: string; messageId: string; message: string; stopped: boolean }
   | { type: "dismiss"; conversationId: string; messageId: string };
@@ -54,6 +55,13 @@ function reducer(state: State, action: Action): State {
           ? { ...message, content: message.content + action.text }
           : message),
       }));
+    case "progress":
+      return updateConversation(state, action.conversationId, (item) => ({
+        ...item,
+        messages: item.messages.map((message) => message.id === action.messageId
+          ? { ...message, progress: action.text }
+          : message),
+      }));
     case "complete":
       return updateConversation(state, action.conversationId, (item) => ({
         ...item,
@@ -69,6 +77,15 @@ function reducer(state: State, action: Action): State {
               strategy: action.response.strategy,
               traceId: action.response.trace_id,
               latencyMs: action.response.latency.total_ms,
+              evidences: action.response.evidences ?? [],
+              spatial: action.response.spatial ?? null,
+              reflection: action.response.reflection ?? null,
+              tools: action.response.tools ?? [],
+              capabilities: action.response.capabilities ?? [],
+              degraded: action.response.degraded ?? false,
+              refused: action.response.refused,
+              errorCode: action.response.error_code,
+              progress: null,
             }
           : message),
       }));
@@ -94,6 +111,20 @@ function reducer(state: State, action: Action): State {
 }
 
 const DEMO_USER_ID = import.meta.env.VITE_DEMO_USER_ID || "u_demo";
+
+const NODE_PROGRESS: Record<string, string> = {
+  route_capabilities: "正在判断需要哪些能力…",
+  plan_tasks: "正在编排工具调用…",
+  execute_tools: "正在调用工具…",
+  reflect: "正在核对证据是否足够…",
+  generate_answer: "正在整理回答…",
+  check_faithfulness: "正在核验引用…",
+};
+
+const TOOL_PROGRESS: Record<string, string> = {
+  search_urban_policy: "政策检索",
+  query_spatial_metrics: "地块指标",
+};
 
 export function useChat() {
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
@@ -152,6 +183,14 @@ export function useChat() {
         (event) => {
           if (event.event === "token") {
             dispatch({ type: "token", conversationId: conversation.id, messageId: assistant.id, text: event.text });
+          }
+          if (event.event === "node") {
+            const label = NODE_PROGRESS[event.node];
+            if (label) dispatch({ type: "progress", conversationId: conversation.id, messageId: assistant.id, text: label });
+          }
+          if (event.event === "tool") {
+            const label = TOOL_PROGRESS[event.name] ?? event.name;
+            dispatch({ type: "progress", conversationId: conversation.id, messageId: assistant.id, text: `${label}：${event.summary}` });
           }
           if (event.event === "answer") {
             answered = true;

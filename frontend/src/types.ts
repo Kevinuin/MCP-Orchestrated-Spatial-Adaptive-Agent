@@ -7,6 +7,54 @@ export interface Citation {
   section: string | null;
 }
 
+export interface Evidence {
+  policy_id: string;
+  doc_title: string;
+  section: string | null;
+  page: number | null;
+  excerpt: string;
+  effective_date: string | null;
+  jurisdiction: string | null;
+  score: number;
+  score_kind: string;
+}
+
+export interface SpatialFact {
+  plot_id: string;
+  district: string;
+  area_m2: number;
+  green_ratio: number;
+  far: number;
+  land_use: string;
+  as_of: string;
+  dataset_version: string;
+}
+
+export interface SpatialResult {
+  rows: SpatialFact[];
+  matched_count: number;
+  returned_count: number;
+  truncated: boolean;
+  dataset_version: string;
+  as_of: string;
+}
+
+export interface Reflection {
+  status: "sufficient" | "empty" | "unsupported" | "out_of_scope" | "tool_unavailable";
+  action: "continue" | "retry" | "replan" | "refuse";
+  reasons: string[];
+  missing_aspects: string[];
+  attempt: number;
+}
+
+export interface ToolTrace {
+  name: string;
+  success: boolean;
+  error: string | null;
+  summary: string;
+  degraded: boolean;
+}
+
 export interface ActionProposal {
   action_id: string;
   tool_name: string;
@@ -27,6 +75,15 @@ export interface ChatResponse {
   refused: boolean;
   error_code: string | null;
   latency: { total_ms: number };
+  // F5 additive fields; older backends omit them, so every field is optional.
+  capabilities?: string[];
+  capability_rationale?: string;
+  evidences?: Evidence[];
+  spatial?: SpatialResult | null;
+  reflection?: Reflection | null;
+  tools?: ToolTrace[];
+  degraded?: boolean;
+  index_version?: string | null;
 }
 
 export interface ChatRequest {
@@ -48,7 +105,8 @@ export interface Capabilities {
 
 export type StreamEvent =
   | { event: "started"; trace_id: string }
-  | { event: "node"; node: string; intent?: string; strategy?: Strategy }
+  | { event: "node"; node: string; intent?: string; strategy?: Strategy; reflection?: Reflection }
+  | { event: "tool"; name: string; success: boolean; summary: string; degraded: boolean }
   | { event: "token"; text: string }
   | { event: "answer"; data: ChatResponse }
   | { event: "done"; trace_id: string };
@@ -63,6 +121,15 @@ export interface Message {
   strategy?: Strategy | null;
   traceId?: string;
   latencyMs?: number;
+  evidences?: Evidence[];
+  spatial?: SpatialResult | null;
+  reflection?: Reflection | null;
+  tools?: ToolTrace[];
+  capabilities?: string[];
+  degraded?: boolean;
+  refused?: boolean;
+  errorCode?: string | null;
+  progress?: string | null;
 }
 
 export interface Conversation {

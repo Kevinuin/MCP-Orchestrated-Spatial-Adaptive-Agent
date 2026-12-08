@@ -10,10 +10,10 @@ import { Sidebar } from "./components/Sidebar";
 import type { ActionProposal } from "./types";
 
 const SUGGESTIONS = [
-  { icon: "↗", title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
-  { icon: "◎", title: "物流进度", prompt: "帮我查一下 ORD10001 的物流进度" },
-  { icon: "◇", title: "支付与发票", prompt: "电子发票一般多久可以开具？" },
-  { icon: "✳", title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
+  { icon: "↗", title: "政策条文", prompt: "绿地率不足的补建义务是什么？" },
+  { icon: "◎", title: "地块指标", prompt: "PLOT-0007 的绿地率和容积率是多少？" },
+  { icon: "◇", title: "复合问题", prompt: "哪些地块绿地率低于 30%，要承担什么补建义务？" },
+  { icon: "✳", title: "证据不足", prompt: "补建比例是多少？" },
 ];
 
 function App() {
@@ -66,12 +66,12 @@ function App() {
     <main className="main-panel">
       <header className="topbar">
         <button className="icon-button open-sidebar" aria-label="打开侧栏" title="打开侧栏" onClick={() => { setSidebarCollapsed(false); setSidebarOpen(true); }}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <Menu size={20} />}</button>
-        <span className="model-title">Adaptive RAG</span>
-        <div className="topbar-right"><span className={`connection-pill ${healthy === false ? "offline" : ""}`}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span><button className="icon-button help-button" title="说明" aria-label="说明" onClick={() => window.open("https://github.com/JEen-wang/Adaptive-rag", "_blank", "noopener,noreferrer")}><CircleHelp size={19} /></button></div>
+        <span className="model-title">MOSAA · 空间政策智能体</span>
+        <div className="topbar-right"><span className={`connection-pill ${healthy === false ? "offline" : ""}`}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span><button className="icon-button help-button" title="项目说明" aria-label="说明" onClick={() => window.open("https://github.com/Kevinuin/MCP-Orchestrated-Spatial-Adaptive-Agent", "_blank", "noopener,noreferrer")}><CircleHelp size={19} /></button></div>
       </header>
       {healthy === false && <div className="service-banner" role="status"><strong>暂时无法连接服务</strong><span>请确认后端已启动后重试。</span></div>}
       {chat.active ? <div className="chat-content"><MessageView conversation={chat.active} busy={chat.busy} onConfirm={confirm} onCancel={(messageId) => chat.dismissAction(chat.active!.id, messageId)} /></div>
-        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>让知识、订单与售后服务在一次对话中自然协作。</p><div className="suggestions">{SUGGESTIONS.map((item) => <button key={item.title} onClick={() => suggest(item.prompt)}><span className="suggestion-icon">{item.icon}</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowDown size={15} /></button>)}</div></div></div>}
+        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>城市空间政策，问得清楚</h1><p>政策条文与地块指标双源检索，回答附带出处与数据版本。</p><div className="suggestions">{SUGGESTIONS.map((item) => <button key={item.title} onClick={() => suggest(item.prompt)}><span className="suggestion-icon">{item.icon}</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowDown size={15} /></button>)}</div></div></div>}
       <Composer busy={chat.busy} onSend={(message) => void chat.send(message)} onStop={chat.stop} draft={draft} onDraft={setDraft} inputRef={inputRef} />
     </main>
     {searchOpen && <SearchDialog conversations={chat.conversations} onClose={() => setSearchOpen(false)} onSelect={selectChat} />}

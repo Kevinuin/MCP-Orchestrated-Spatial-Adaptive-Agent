@@ -48,3 +48,21 @@ def classification_report(pairs: list[tuple[str, str]]) -> dict[str, float]:
     for gold, pred in pairs:
         by_label[gold].append(gold == pred)
     return {label: (sum(hits) / len(hits) if hits else 0.0) for label, hits in by_label.items()}
+
+
+def set_equality(expected: list[str], actual: list[str]) -> float:
+    """1.0 when both sides contain exactly the same identifiers (order-free)."""
+    return 1.0 if set(expected) == set(actual) else 0.0
+
+
+def routing_accuracy(pairs: list[tuple[set[str], set[str]]]) -> float:
+    """Exact capability-set match; extra or missing capabilities both count as wrong."""
+    if not pairs:
+        return 0.0
+    return sum(gold == pred for gold, pred in pairs) / len(pairs)
+
+
+def refusal_accuracy(pairs: list[tuple[bool, bool]]) -> float:
+    if not pairs:
+        return 0.0
+    return sum(bool(gold) == bool(pred) for gold, pred in pairs) / len(pairs)

@@ -59,6 +59,7 @@ class ToolResult(BaseModel):
     error: str | None = None
     risk: ToolRisk = ToolRisk.READ
     truncated: bool = False
+    degraded: bool = False
 
 
 class PlanStep(BaseModel):

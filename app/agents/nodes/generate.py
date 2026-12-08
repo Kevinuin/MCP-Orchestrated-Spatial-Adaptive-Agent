@@ -194,11 +194,14 @@ def _offline_space_answer(state: AgentState) -> tuple[str, list[Citation]]:
         elif result.name == "search_urban_policy":
             evidences = data.get("evidences") or []
             if evidences:
-                top = evidences[0]
-                section = f" {top.get('section')}" if top.get("section") else ""
-                parts.append(
-                    f"依据《{top.get('doc_title')}》{section}：{str(top.get('excerpt', ''))[:200]}"
-                )
+                # Two snippets: the top hit may be about a sibling topic (e.g. the
+                # renewal-unit rules), while the second one carries the asked duty.
+                for item in evidences[:2]:
+                    section = f" {item.get('section')}" if item.get("section") else ""
+                    parts.append(
+                        f"依据《{item.get('doc_title')}》{section}："
+                        f"{str(item.get('excerpt', ''))[:200]}"
+                    )
                 citations = [
                     Citation(
                         document_id=item.get("policy_id", ""),
