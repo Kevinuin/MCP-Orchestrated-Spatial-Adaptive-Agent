@@ -236,7 +236,10 @@ def _expected(rows: list[dict[str, str]], query: dict[str, Any]) -> tuple[list[s
     matched = [row for row in rows if _matches(row, query)]
     order_by = query.get("order_by", "plot_id")
     descending = bool(query.get("descending", False))
-    matched.sort(key=lambda row: float(row[order_by]) if order_by != "plot_id" else row["plot_id"], reverse=descending)
+    matched.sort(
+        key=lambda row: float(row[order_by]) if order_by != "plot_id" else row["plot_id"],
+        reverse=descending,
+    )
     limit = int(query.get("limit", 10))
     return [row["plot_id"] for row in matched[:limit]], len(matched)
 

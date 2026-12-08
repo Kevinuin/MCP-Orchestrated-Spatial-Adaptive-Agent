@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="title desc">
+  <title id="title">MOSAA architecture</title>
+  <desc id="desc">React workbench calls FastAPI, which runs a LangGraph plan-execute-reflect loop. The graph calls two MCP servers over stdio: urban_policy and spatial_metrics. Shared contracts and the retrieval kernel sit underneath.</desc>
+  <rect width="1000" height="540" fill="#0f172a"/>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #e2e8f0; }
+    .box { fill: #111c33; stroke: #334155; stroke-width: 1.5; rx: 12; }
+    .accent { stroke: #38bdf8; }
+    .mcp { stroke: #a78bfa; }
+    .title { font-size: 22px; font-weight: 700; fill: #f8fafc; }
+    .label { font-size: 15px; font-weight: 600; }
+    .small { font-size: 12px; fill: #94a3b8; }
+    .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="46" class="title">MOSAA · MCP-Orchestrated Spatial Adaptive Agent</text>
+  <text x="40" y="70" class="small">Two real MCP servers over stdio · LangGraph plan-execute-reflect · evidence and dataset versions all the way to the UI</text>
+
+  <rect x="40" y="100" width="220" height="96" class="box accent"/>
+  <text x="60" y="132" class="label">React workbench</text>
+  <text x="60" y="154" class="small">chat · SSE: node/tool/answer</text>
+  <text x="60" y="174" class="small">evidence cards · plot table</text>
+
+  <rect x="330" y="100" width="250" height="96" class="box accent"/>
+  <text x="350" y="132" class="label">FastAPI</text>
+  <text x="350" y="154" class="small">/api/v1/chat · /chat/stream</text>
+  <text x="350" y="174" class="small">sessions · idempotency · limits</text>
+
+  <rect x="650" y="86" width="310" height="250" class="box"/>
+  <text x="672" y="118" class="label">LangGraph state machine</text>
+  <text x="672" y="146" class="small">guardrail → intent → route_capabilities</text>
+  <text x="672" y="168" class="small">plan_tasks → execute_tools → reflect</text>
+  <text x="672" y="190" class="small">   ├ sufficient → generate → faithfulness</text>
+  <text x="672" y="212" class="small">   ├ empty / unsupported → retry / replan (≤2)</text>
+  <text x="672" y="234" class="small">   └ out_of_scope / unavailable → refuse</text>
+  <text x="672" y="266" class="small">Reflection decides: sufficient · empty</text>
+  <text x="672" y="286" class="small">unsupported · out_of_scope · unavailable</text>
+  <text x="672" y="316" class="small">Error codes: EVIDENCE_* · QUERY_OUT_OF_SCOPE</text>
+
+  <rect x="330" y="300" width="250" height="100" class="box mcp"/>
+  <text x="350" y="332" class="label">MCP server · urban_policy</text>
+  <text x="350" y="354" class="small">search_urban_policy</text>
+  <text x="350" y="374" class="small">BM25 → vector → rerank (degrades)</text>
+
+  <rect x="40" y="300" width="220" height="100" class="box mcp"/>
+  <text x="60" y="332" class="label">MCP server · spatial_metrics</text>
+  <text x="60" y="354" class="small">query_spatial_metrics</text>
+  <text x="60" y="374" class="small">read-only SQLite · whitelisted SQL</text>
+
+  <rect x="40" y="440" width="540" height="70" class="box"/>
+  <text x="60" y="468" class="label">Shared contracts</text>
+  <text x="60" y="490" class="small">Pydantic + exported JSON Schema + drift check: spatial 2.0.0 · tool 1.2.0 · error codes</text>
+
+  <rect x="620" y="440" width="340" height="70" class="box"/>
+  <text x="640" y="468" class="label">Retrieval kernel · mosaa_core</text>
+  <text x="640" y="490" class="small">front matter · chunking 500/60 · BM25 · vectors · RRF · rerank</text>
+
+  <line x1="260" y1="148" x2="326" y2="148" class="arrow"/>
+  <line x1="580" y1="148" x2="646" y2="148" class="arrow"/>
+  <line x1="650" y1="200" x2="584" y2="330" class="arrow"/>
+  <line x1="650" y1="260" x2="264" y2="330" class="arrow"/>
+  <line x1="650" y1="420" x2="650" y2="436" class="arrow"/>
+  <line x1="580" y1="470" x2="470" y2="470" class="arrow" transform="rotate(0)"/>
+  <text x="300" y="470" class="small">contracts are the only shared vocabulary</text>
+</svg>

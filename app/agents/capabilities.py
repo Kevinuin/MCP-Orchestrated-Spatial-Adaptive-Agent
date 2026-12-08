@@ -89,7 +89,9 @@ DUTY_CUES = (
 
 METRIC_CUES = ("面积", "绿地率", "绿化率", "容积率", "far", "地块", "平方公里", "平方米", "㎡")
 
-_GREETING_RE = re.compile(r"^(你好|您好|hi|hello|在吗|谢谢|多谢)[!！。.,，？?；;\s]*$", re.IGNORECASE)
+_GREETING_RE = re.compile(
+    r"^(你好|您好|hi|hello|在吗|谢谢|多谢)[!！。.,，？?；;\s]*$", re.IGNORECASE
+)
 
 
 class Capability(StrEnum):

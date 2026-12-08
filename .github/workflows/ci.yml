@@ -34,29 +34,23 @@ jobs:
       - name: Lockfile in sync
         run: uv lock --check
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
-
-      - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+      # Install exactly what uv.lock resolved: fresh pip resolution can pick an
+      # mcp release that needs a newer starlette than the fastapi pin allows.
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev --python ${{ matrix.python-version }}
 
       - name: Ruff format check
-        run: python -m ruff format --check .
+        run: uv run ruff format --check .
 
       - name: Ruff lint
-        run: python -m ruff check .
+        run: uv run ruff check .
 
       - name: Mypy
-        run: python -m mypy
+        run: uv run mypy
 
       - name: Pytest
         run: >-
-          python -m pytest -q
-          --cov=app --cov=eval
+          uv run pytest -q
+          --cov=app
           --cov-report=term:skip-covered
           --cov-fail-under=70

@@ -92,7 +92,8 @@ def _enforce_capabilities(
     extra = build_rule_plan(query, missing, extract_signals(query), goal_prefix="capability_fill")
     next_id = len(kept) + 1
     filled = [
-        step.model_copy(update={"step_id": next_id + index}) for index, step in enumerate(extra.steps)
+        step.model_copy(update={"step_id": next_id + index})
+        for index, step in enumerate(extra.steps)
     ]
     return AgentPlan(steps=[*kept, *filled][:8], rationale=f"{plan.rationale};filled:{len(filled)}")
 
@@ -154,5 +155,7 @@ async def planner_node(state: AgentState, planner: Planner) -> dict:
             )
             break
     if pending is not None:
-        plan = plan.model_copy(update={"steps": [step for step in plan.steps if step.tool_name != pending.tool_name]})
+        plan = plan.model_copy(
+            update={"steps": [step for step in plan.steps if step.tool_name != pending.tool_name]}
+        )
     return {"plan": plan, "pending_action": pending}

@@ -66,7 +66,9 @@ def load_rows(filename: str) -> list[dict[str, Any]]:
     path = DATASET_DIR / filename
     if not path.exists():
         raise SystemExit(f"dataset missing: {path}")
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
 
 
 def task_routing() -> dict[str, Any]:
@@ -80,11 +82,20 @@ def task_routing() -> dict[str, Any]:
         pairs.append((gold, actual))
         if gold != actual:
             failures.append(
-                {"id": row["id"], "query": row["query"], "gold": sorted(gold),
-                 "predicted": sorted(actual), "rationale": rationale}
+                {
+                    "id": row["id"],
+                    "query": row["query"],
+                    "gold": sorted(gold),
+                    "predicted": sorted(actual),
+                    "rationale": rationale,
+                }
             )
-    return {"task": "routing", "n": len(rows), "accuracy": routing_accuracy(pairs),
-            "failures": failures}
+    return {
+        "task": "routing",
+        "n": len(rows),
+        "accuracy": routing_accuracy(pairs),
+        "failures": failures,
+    }
 
 
 def task_retrieval() -> dict[str, Any]:
@@ -107,11 +118,23 @@ def task_retrieval() -> dict[str, Any]:
         r3 += int(hit)
         section_hits += int(section_ok)
         if top != row["expected_policy_id"]:
-            failures.append({"id": row["id"], "query": row["query"],
-                             "expected": row["expected_policy_id"], "got": policies})
+            failures.append(
+                {
+                    "id": row["id"],
+                    "query": row["query"],
+                    "expected": row["expected_policy_id"],
+                    "got": policies,
+                }
+            )
     n = len(rows)
-    return {"task": "retrieval", "n": n, "p_at_1": p1 / n, "r_at_3": r3 / n,
-            "section_hit": section_hits / n, "failures": failures[:10]}
+    return {
+        "task": "retrieval",
+        "n": n,
+        "p_at_1": p1 / n,
+        "r_at_3": r3 / n,
+        "section_hit": section_hits / n,
+        "failures": failures[:10],
+    }
 
 
 def _build_spatial_db(target: Path) -> None:
@@ -147,13 +170,23 @@ def task_spatial() -> dict[str, Any]:
             matched += int(exact == 1.0)
             counts += int(total == row["expected_matched_count"])
             if exact != 1.0 or total != row["expected_matched_count"]:
-                failures.append({"id": row["id"], "query": row["query"],
-                                 "expected_ids": row["expected_plot_ids"],
-                                 "got_ids": ids,
-                                 "expected_count": row["expected_matched_count"],
-                                 "got_count": total})
-    return {"task": "spatial", "n": len(rows), "set_match": matched / len(rows),
-            "count_match": counts / len(rows), "failures": failures[:10]}
+                failures.append(
+                    {
+                        "id": row["id"],
+                        "query": row["query"],
+                        "expected_ids": row["expected_plot_ids"],
+                        "got_ids": ids,
+                        "expected_count": row["expected_matched_count"],
+                        "got_count": total,
+                    }
+                )
+    return {
+        "task": "spatial",
+        "n": len(rows),
+        "set_match": matched / len(rows),
+        "count_match": counts / len(rows),
+        "failures": failures[:10],
+    }
 
 
 def _policy_config() -> MCPServerConfig:
@@ -262,15 +295,18 @@ async def task_e2e() -> dict[str, Any]:
                                 "error_ok": row.get("expect_error_code") is None
                                 or result.get("error") == row["expect_error_code"],
                                 "tools_ok": set(row["expect_tools"]) <= set(tools),
-                                "contained": {
-                                    text: text in answer for text in row["must_contain"]
-                                },
+                                "contained": {text: text in answer for text in row["must_contain"]},
                                 "evidence_count": evidence_count,
                             },
                         }
                     )
-    return {"task": "e2e", "n": len(rows), "pass_rate": passed / len(rows),
-            "refusal_accuracy": refusal_accuracy(refusal_pairs), "failures": failures}
+    return {
+        "task": "e2e",
+        "n": len(rows),
+        "pass_rate": passed / len(rows),
+        "refusal_accuracy": refusal_accuracy(refusal_pairs),
+        "failures": failures,
+    }
 
 
 TASKS = {
@@ -289,7 +325,9 @@ def _write_report(results: list[dict[str, Any]]) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run MOSAA offline evaluations.")
-    parser.add_argument("--task", choices=["routing", "retrieval", "spatial", "e2e", "all"], default="all")
+    parser.add_argument(
+        "--task", choices=["routing", "retrieval", "spatial", "e2e", "all"], default="all"
+    )
     args = parser.parse_args(argv)
 
     results: list[dict[str, Any]] = []
@@ -304,7 +342,13 @@ def main(argv: list[str] | None = None) -> int:
 
     for result in results:
         metrics = {key: value for key, value in result.items() if key not in {"task", "failures"}}
-        print(f"[{result['task']}] " + ", ".join(f"{key}={value:.3f}" if isinstance(value, float) else f"{key}={value}" for key, value in metrics.items()))
+        print(
+            f"[{result['task']}] "
+            + ", ".join(
+                f"{key}={value:.3f}" if isinstance(value, float) else f"{key}={value}"
+                for key, value in metrics.items()
+            )
+        )
         for failure in result.get("failures", [])[:3]:
             print(f"  - fail: {failure}")
 

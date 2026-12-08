@@ -11,6 +11,22 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-22c55e">
 </p>
 
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="MOSAA 架构：React 工作台 → FastAPI → LangGraph 编排 → 两个 MCP 服务（政策检索 / 地块指标）" width="920">
+</p>
+
+<p align="center">
+  <img src="docs/assets/frontend-answer.webp" alt="复合问答：地块表、证据卡片与工具/反思轨迹" width="920">
+</p>
+<p align="center"><sub>复合问答：先查地块指标，再检索政策条文；回答下方是证据卡片与执行轨迹。</sub></p>
+
+<p align="center">
+  <img src="docs/assets/frontend-refusal.webp" alt="拒答：证据不支撑时给出机器可读错误码与原因" width="920">
+</p>
+<p align="center"><sub>拒答：找到资料但不足以支撑结论时，明确给出原因与错误码，而不是"暂无结果"。</sub></p>
+
+> 截图位于 `docs/assets/`，替换同名文件即可更新 README 首屏。
+
 ---
 
 ## 这个项目解决什么
@@ -64,7 +80,8 @@ FastAPI  ──►  LangGraph 状态机
 
 ```bash
 # 1) 后端（Python 3.11+；本仓库开发环境为 3.14）
-python -m venv venv && ./venv/bin/pip install -e ".[dev]"
+uv sync --extra dev                                   # 推荐：按 uv.lock 安装
+# 或：python -m venv venv && ./venv/bin/pip install -e ".[dev]"
 ./venv/bin/python scripts/build_spatial_db.py          # 生成只读 SQLite 指标库
 ./venv/bin/python -m uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8002
 

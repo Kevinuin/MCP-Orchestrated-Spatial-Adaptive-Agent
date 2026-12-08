@@ -70,7 +70,20 @@ def _iter_files() -> list[Path]:
             path
             for path in target.rglob("*")
             if path.is_file()
-            and path.suffix in {".py", ".ts", ".tsx", ".md", ".json", ".jsonl", ".css", ".sh", ".toml", ".yaml", ".yml"}
+            and path.suffix
+            in {
+                ".py",
+                ".ts",
+                ".tsx",
+                ".md",
+                ".json",
+                ".jsonl",
+                ".css",
+                ".sh",
+                ".toml",
+                ".yaml",
+                ".yml",
+            }
             and "__pycache__" not in path.parts
             and "node_modules" not in path.parts
         )
